@@ -30,5 +30,12 @@ model Event {
   organiser   User        @relation(fields: [organiserId], references: [id], onDelete: Cascade)
   createdAt   DateTime    @default(now())
 
+  // Optional: independent events keep organisationId null (see docs/PLAN_ORGANISATIONS.md, #76)
+  organisationId String?
+  organisation   Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+
   registrations Registration[]
+  drive         Drive?
+
+  @@index([organisationId])
 }

@@ -1,6 +1,8 @@
 // OWNER: Saransh. FR5 admin panel: stats, approve/reject organisers, remove events, user list.
 import { requireRole } from "@/lib/session";
-import { getAllEvents, getOrganisers, getStats, getUsers } from "@/features/admin/queries";
+import Link from "next/link";
+import { getAllEvents, getModerationCounts, getOrganisationsForAdmin, getOrganisers, getStats, getUsers } from "@/features/admin/queries";
+import { OrganisationTable } from "@/features/admin/OrganisationTable";
 import { OrganiserTable } from "@/features/admin/OrganiserTable";
 import { EventTable } from "@/features/admin/EventTable";
 import { UserTable } from "@/features/admin/UserTable";
@@ -17,11 +19,13 @@ export default async function AdminPage({
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, 100);
 
-  const [organisers, events, stats, users] = await Promise.all([
+  const [organisers, events, stats, users, orgs, mod] = await Promise.all([
     getOrganisers(),
     getAllEvents(),
     getStats(),
     getUsers(q),
+    getOrganisationsForAdmin(),
+    getModerationCounts(),
   ]);
   const pending = organisers.filter((o) => o.organiserStatus === "PENDING").length;
 
@@ -46,6 +50,21 @@ export default async function AdminPage({
             </CardContent>
           </Card>
         ))}
+      </section>
+
+      <nav aria-label="Moderation" className="flex flex-wrap gap-4 text-sm">
+        <Link href="/admin/reports" className="font-medium underline">
+          Reports{mod.openReports > 0 ? ` (${mod.openReports} open)` : ""}
+        </Link>
+        <Link href="/admin/audit" className="font-medium underline">Audit log</Link>
+      </nav>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium">
+          Organisations{" "}
+          {mod.pendingOrgs > 0 && <span className="text-sm text-muted-foreground">({mod.pendingOrgs} pending)</span>}
+        </h2>
+        <OrganisationTable orgs={orgs} />
       </section>
 
       <section className="space-y-3">

@@ -2,6 +2,7 @@ import { auth, signOut } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/session";
 import { navLinks } from "@/config/nav";
 import { NavMenu } from "@/components/NavMenu";
+import { NotificationBellForUser } from "@/features/notifications/BellServer";
 
 export async function Navbar() {
   const session = await auth();
@@ -14,7 +15,7 @@ export async function Navbar() {
     .filter((l) => {
       if (l.href === "/admin") return role === "ADMIN";
       if (l.href === "/organiser") return role === "ORGANISER";
-      if (l.href === "/me") return !!session;
+      if (l.href.startsWith("/me") || l.href === "/feed") return !!session;
       return true;
     })
     .map(({ href, label }) => ({ href, label }));
@@ -29,6 +30,7 @@ export async function Navbar() {
       links={links}
       user={user ? { name: user.name, email: user.email, role: user.role } : null}
       signOutAction={signOutAction}
+      bell={user ? <NotificationBellForUser userId={user.id} /> : null}
     />
   );
 }

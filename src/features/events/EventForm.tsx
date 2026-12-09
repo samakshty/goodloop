@@ -31,10 +31,13 @@ export function EventForm({
   event,
   action,
   submitLabel = "Save Opportunity",
+  organisations = [],
 }: {
   event?: Partial<Event>;
   action: (state: EventActionState, formData: FormData) => Promise<EventActionState>;
   submitLabel?: string;
+  /** Organisations the user may host events under (ADMIN or above). */
+  organisations?: { id: string; name: string }[];
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [location, setLocation] = useState<LatLng | null>(
@@ -93,6 +96,29 @@ export function EventForm({
               </p>
             )}
           </div>
+
+          {/* Organisation (optional) */}
+          {organisations.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="organisationId">Organisation</Label>
+              <select
+                id="organisationId"
+                name="organisationId"
+                defaultValue={event?.organisationId ?? ""}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="">None (independent event)</option>
+                {organisations.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                Organisation admins can edit and manage the roster of events listed under it.
+              </p>
+            </div>
+          )}
 
           {/* Cause */}
           <div className="space-y-2">

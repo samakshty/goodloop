@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Menu, User as UserIcon, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Shield, User as UserIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/Logo";
@@ -25,7 +25,9 @@ export function NavMenu({
   links,
   user,
   signOutAction,
+  bell,
 }: {
+  bell?: React.ReactNode;
   links: NavLink[];
   user: NavUser | null;
   signOutAction: () => Promise<void>;
@@ -34,6 +36,7 @@ export function NavMenu({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const userRef = useRef<HTMLDivElement>(null);
+  const userBtnRef = useRef<HTMLButtonElement>(null);
 
   // Close menus when the page changes, on Escape, and on a click outside the user menu.
   useEffect(() => {
@@ -44,7 +47,10 @@ export function NavMenu({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileOpen(false);
-        setUserOpen(false);
+        setUserOpen((open) => {
+          if (open) userBtnRef.current?.focus(); // give focus back to the trigger
+          return false;
+        });
       }
     };
     const onClick = (e: MouseEvent) => {
@@ -62,7 +68,7 @@ export function NavMenu({
 
   const linkClass = (href: string) =>
     cn(
-      "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+      "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
       isActive(href) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
     );
 
@@ -83,24 +89,26 @@ export function NavMenu({
         </div>
 
         <div className="flex items-center gap-2">
+          {bell}
           {user ? (
             <div className="relative hidden md:block" ref={userRef}>
               <button
+                ref={userBtnRef}
                 type="button"
                 onClick={() => setUserOpen((o) => !o)}
                 aria-expanded={userOpen}
-                aria-haspopup="menu"
-                className="flex items-center gap-2 rounded-full border bg-background/70 py-1 pl-1 pr-2.5 shadow-sm transition-all hover:border-primary/40 hover:shadow"
+                aria-controls={userOpen ? "user-menu" : undefined}
+                className="flex min-h-11 items-center gap-2 rounded-full border bg-background/70 py-1 pl-1 pr-2.5 shadow-sm transition-all hover:border-primary/40 hover:shadow"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                   {initials(user)}
                 </span>
                 <span className="max-w-[8rem] truncate text-sm font-medium">{user.name ?? user.email}</span>
-                <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", userOpen && "rotate-180")} />
+                <ChevronDown aria-hidden className={cn("h-4 w-4 text-muted-foreground transition-transform", userOpen && "rotate-180")} />
               </button>
               {userOpen && (
                 <div
-                  role="menu"
+                  id="user-menu"
                   className="absolute right-0 mt-2 w-64 origin-top-right animate-menu-in rounded-xl border bg-card p-2 shadow-xl motion-reduce:animate-none"
                 >
                   <div className="px-3 py-2">
@@ -111,16 +119,20 @@ export function NavMenu({
                   <div className="my-1 border-t" />
                   <Link
                     href="/me/profile"
-                    role="menuitem"
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-accent"
+                    className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-accent"
                   >
                     <UserIcon className="h-4 w-4" /> Profile
+                  </Link>
+                  <Link
+                    href="/me/privacy"
+                    className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-accent"
+                  >
+                    <Shield className="h-4 w-4" /> Privacy &amp; data
                   </Link>
                   <form action={signOutAction}>
                     <button
                       type="submit"
-                      role="menuitem"
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
+                        className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
                     >
                       <LogOut className="h-4 w-4" /> Sign out
                     </button>
@@ -141,9 +153,9 @@ export function NavMenu({
             aria-expanded={mobileOpen}
             aria-controls={mobileOpen ? "mobile-menu" : undefined}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border bg-background/70 transition-colors hover:bg-accent md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border bg-background/70 transition-colors hover:bg-accent md:hidden"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X aria-hidden className="h-5 w-5" /> : <Menu aria-hidden className="h-5 w-5" />}
           </button>
         </div>
       </nav>
@@ -169,6 +181,7 @@ export function NavMenu({
                     </div>
                   </div>
                   <Link href="/me/profile" className={cn("block", linkClass("/me/profile"))}>Profile</Link>
+                  <Link href="/me/privacy" className={cn("block", linkClass("/me/privacy"))}>Privacy &amp; data</Link>
                   <form action={signOutAction}>
                     <Button type="submit" variant="outline" className="w-full">Sign out</Button>
                   </form>

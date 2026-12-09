@@ -16,20 +16,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DeclineRegistrationButton } from "@/features/events/DeclineRegistrationButton";
 import { ExportCsvButton } from "@/features/events/ExportCsvButton";
-import { getOrganiserEventById } from "@/features/events/queries";
+import { requireEventManager } from "@/features/events/guard";
 import { getSpotsLeft } from "@/features/events/types";
 import { getRegistrationsForEvent } from "@/features/registrations/queries";
-import { requireApprovedOrganiser } from "@/lib/session";
 
 export default async function EventRegistrationsPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const user = await requireApprovedOrganiser();
   const { id } = await params;
 
-  const event = await getOrganiserEventById(id, user.id);
+  const { event } = await requireEventManager(id);
   if (!event) notFound();
 
   const registrations = await getRegistrationsForEvent(event.id);

@@ -57,6 +57,8 @@ export const eventSchema = z
           .optional()
       ),
     status: z.enum(EVENT_STATUSES).optional().default("PUBLISHED"),
+    // Optional organisation. "" = independent event; absent = unchanged (on update).
+    organisationId: z.string().trim().max(64).optional(),
   })
   .refine(
     (data) => {

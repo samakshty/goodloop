@@ -1,0 +1,227 @@
+// OWNER: Saransh. Organisations platform (see docs/PLAN_ORGANISATIONS.md section 4). All additive.
+enum JoinPolicy {
+  OPEN
+  REQUEST
+  INVITE_ONLY
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum OrgStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum OrgRole {
+  OWNER
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum MemberStatus {
+  ACTIVE
+  PENDING
+  BANNED
+}
+
+enum NotifType {
+  ANNOUNCEMENT
+  JOIN_REQUEST
+  JOIN_APPROVED
+  JOIN_REJECTED
+  ROLE_CHANGED
+  INVITE
+  ORG_VERIFIED
+  ORG_REJECTED
+  ORG_SUSPENDED
+  EVENT_CREATED
+  MESSAGE_REMOVED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum ReportTarget {
+  MESSAGE
+  ANNOUNCEMENT
+  ORGANISATION
+  USER
+}
+
+model Organisation {
+  id           String     @id @default(cuid())
+  name         String
+  slug         String     @unique
+  description  String     @default("")
+  website      String?
+  logoUrl      String?
+  address      String?
+  lat          Float?
+  lng          Float?
+  causes       Cause[]
+  joinPolicy   JoinPolicy @default(REQUEST)
+  visibility   Visibility @default(PUBLIC)
+  status       OrgStatus  @default(PENDING)
+  archivedAt   DateTime?
+  statusReason String?
+  createdById  String
+  createdBy    User       @relation("OrganisationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt    DateTime   @default(now())
+
+  members       OrganisationMember[]
+  invites       Invite[]
+  announcements Announcement[]
+  messages      Message[]
+  chatReads     ChatRead[]
+  events        Event[]
+  notifications Notification[]
+  reports       Report[]
+  auditLogs     AuditLog[]
+
+  @@index([status, visibility])
+}
+
+model OrganisationMember {
+  id             String       @id @default(cuid())
+  organisationId String
+  userId         String
+  role           OrgRole      @default(MEMBER)
+  status         MemberStatus @default(ACTIVE)
+  chatMutedUntil DateTime?
+  chatBanned     Boolean      @default(false)
+  hiddenFromList Boolean      @default(false)
+  joinedAt       DateTime     @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  user         User         @relation("OrganisationMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organisationId, userId])
+  @@index([organisationId, role])
+  @@index([userId])
+}
+
+model Invite {
+  id             String    @id @default(cuid())
+  organisationId String
+  token          String    @unique
+  role           OrgRole   @default(MEMBER)
+  email          String?
+  maxUses        Int?
+  uses           Int       @default(0)
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+  createdById    String
+  createdAt      DateTime  @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  createdBy    User         @relation("InviteCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([organisationId])
+}
+
+model Announcement {
+  id             String   @id @default(cuid())
+  organisationId String
+  authorId       String
+  title          String
+  body           String
+  pinned         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  author       User         @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId, pinned, createdAt])
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  organisationId String
+  authorId       String
+  body           String
+  createdAt      DateTime  @default(now())
+  deletedAt      DateTime?
+  deletedById    String?
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  author       User         @relation("MessageAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId, createdAt])
+}
+
+model ChatRead {
+  organisationId String
+  userId         String
+  lastReadAt     DateTime @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  user         User         @relation("ChatReadUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organisationId, userId])
+}
+
+model Notification {
+  id             String    @id @default(cuid())
+  userId         String
+  organisationId String?
+  type           NotifType
+  title          String
+  body           String    @default("")
+  href           String?
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  user         User          @relation("NotificationUser", fields: [userId], references: [id], onDelete: Cascade)
+  organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model Report {
+  id             String       @id @default(cuid())
+  organisationId String?
+  reporterId     String
+  targetType     ReportTarget
+  targetId       String
+  reason         String
+  details        String       @default("")
+  status         ReportStatus @default(OPEN)
+  resolvedById   String?
+  resolvedAt     DateTime?
+  resolution     String?
+  createdAt      DateTime     @default(now())
+
+  organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  reporter     User          @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt])
+  @@index([organisationId])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organisationId String?
+  actorId        String?
+  action         String
+  targetType     String?
+  targetId       String?
+  meta           Json?
+  createdAt      DateTime @default(now())
+
+  organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+  actor        User?         @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organisationId, createdAt])
+  @@index([actorId])
+}

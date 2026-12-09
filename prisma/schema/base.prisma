@@ -5,7 +5,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL") // Neon pooled connection (app runtime)
-  directUrl = env("DIRECT_URL")   // Neon direct connection (migrations)
+  directUrl = env("DIRECT_URL") // Neon direct connection (migrations)
 }

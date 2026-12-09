@@ -20,10 +20,10 @@ export function OrganiserTable({ organisers }: { organisers: Organiser[] }) {
       <table className="w-full text-sm">
         <thead className="bg-muted text-left">
           <tr>
-            <th className="p-3">Name</th>
-            <th className="p-3">Email</th>
-            <th className="p-3">Status</th>
-            <th className="p-3 text-right">Actions</th>
+            <th scope="col" className="p-3">Name</th>
+            <th scope="col" className="p-3">Email</th>
+            <th scope="col" className="p-3">Status</th>
+            <th scope="col" className="p-3 text-right">Actions</th>
           </tr>
         </thead>
         <tbody>

@@ -15,7 +15,10 @@ export function EventCard({ event }: { event: Event }) {
       <Card className="flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
         <CauseTile cause={event.cause} className="h-24" />
         <CardHeader>
-          <CauseBadge cause={event.cause} className="w-fit" />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <CauseBadge cause={event.cause} className="w-fit" />
+            {event.organisation && <span className="text-xs text-muted-foreground">by {event.organisation.name}</span>}
+          </div>
           <CardTitle as="h2" className="pt-1 text-lg">{event.title}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-1 text-sm text-muted-foreground">

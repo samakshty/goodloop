@@ -1,8 +1,10 @@
 // OWNER: Anousha. /events/[id]: event detail (hero, details sidebar, organiser card).
+import { cache } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
-import { CalendarDays, CalendarPlus, Clock, MapPin, Ticket, User } from "lucide-react";
+import { Building2, CalendarDays, CalendarPlus, Clock, MapPin, Ticket, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CauseBadge, CauseTile } from "@/features/discovery/cause";
@@ -11,18 +13,49 @@ import { getEventDetail } from "@/features/discovery/queries";
 import { getSpotsLeft } from "@/features/events/types";
 import { EventsMap } from "@/features/map/EventsMap";
 import { RegisterButton } from "@/features/registrations/RegisterButton";
+import { DriveProgress } from "@/features/drives/DriveProgress";
+import { getDriveForEvent } from "@/features/drives/queries";
+import { eventDescription, eventJsonLd, safeJsonLd } from "@/features/discovery/seo";
+import { SITE_NAME, siteUrl } from "@/lib/site";
+
+// Shared between generateMetadata and the page so the event is read once per request.
+const loadDetail = cache(getEventDetail);
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const detail = await loadDetail(id);
+  // Unknown, draft and cancelled events are never described.
+  if (!detail) return { title: "Event not found", robots: { index: false, follow: false } };
+  const { event } = detail;
+  const description = eventDescription(event);
+  const url = `/events/${event.id}`;
+  return {
+    title: event.title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", siteName: SITE_NAME, title: event.title, description, url },
+    twitter: { card: "summary_large_image", title: event.title, description },
+  };
+}
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const detail = await getEventDetail(id);
+  const detail = await loadDetail(id);
   if (!detail) notFound();
 
   const { event, organiserName, registrationCount } = detail;
   const spotsLeft = getSpotsLeft(event.capacity, registrationCount);
+  const drive = await getDriveForEvent(event.id);
   const sameDay = event.endsAt && format(event.endsAt, "yyyy-MM-dd") === format(event.startsAt, "yyyy-MM-dd");
 
   return (
     <article className="space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd(eventJsonLd(event, { url: `${siteUrl()}/events/${event.id}`, organiserName, spotsLeft })),
+        }}
+      />
       <Link href="/events" className="text-sm text-muted-foreground hover:underline">
         &larr; All events
       </Link>
@@ -30,7 +63,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <header className="overflow-hidden rounded-lg border">
         <CauseTile cause={event.cause} className="h-32 sm:h-44" />
         <div className="space-y-2 p-5 sm:p-6">
-          <CauseBadge cause={event.cause} />
+          <div className="flex flex-wrap items-center gap-2">
+            <CauseBadge cause={event.cause} />
+            {event.organisation && (
+              <Link href={`/orgs/${event.organisation.slug}`} className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium hover:bg-accent">
+                <Building2 className="h-3 w-3" aria-hidden /> {event.organisation.name}
+              </Link>
+            )}
+          </div>
           <h1 className="font-heading text-2xl font-semibold sm:text-3xl">{event.title}</h1>
         </div>
       </header>
@@ -38,6 +78,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main column. On mobile it follows the sidebar so the register button is near the top. */}
         <div className="order-last space-y-6 lg:order-none lg:col-span-2">
+          {drive && <DriveProgress drive={drive} />}
           <section aria-labelledby="about">
             <h2 id="about" className="mb-2 text-lg font-semibold">
               About this opportunity
@@ -106,6 +147,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Organised by</p>
                 <p className="truncate font-medium">{organiserName ?? "GoodLoop organiser"}</p>
+                {event.organisation && (
+                  <Link href={`/orgs/${event.organisation.slug}`} className="block truncate text-xs text-primary hover:underline">
+                    {event.organisation.name}
+                  </Link>
+                )}
               </div>
             </CardContent>
           </Card>

@@ -39,3 +39,26 @@ export function getUsers(q?: string) {
     take: 100,
   });
 }
+
+/** Pending organisations first, then the rest (#88). */
+export async function getOrganisationsForAdmin() {
+  const orgs = await db.organisation.findMany({
+    select: {
+      id: true, name: true, slug: true, status: true, statusReason: true, createdAt: true,
+      createdBy: { select: { name: true, email: true } },
+      _count: { select: { members: true } },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 200,
+  });
+  const rank = { PENDING: 0, SUSPENDED: 1, REJECTED: 2, VERIFIED: 3 } as const;
+  return orgs.sort((a, b) => rank[a.status] - rank[b.status]);
+}
+
+export async function getModerationCounts() {
+  const [pendingOrgs, openReports] = await Promise.all([
+    db.organisation.count({ where: { status: "PENDING" } }),
+    db.report.count({ where: { status: "OPEN" } }),
+  ]);
+  return { pendingOrgs, openReports };
+}

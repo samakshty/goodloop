@@ -13,7 +13,10 @@ export default auth((req) => {
     ? "ADMIN"
     : pathname.startsWith("/organiser")
       ? "ORGANISER"
-      : pathname.startsWith("/me")
+      : pathname.startsWith("/me") ||
+          pathname.startsWith("/feed") ||
+          pathname.startsWith("/notifications") ||
+          pathname === "/orgs/new"
         ? "ANY"
         : null;
 
@@ -31,5 +34,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/admin/:path*", "/organiser/:path*", "/me/:path*"],
+  matcher: ["/admin/:path*", "/organiser/:path*", "/me/:path*", "/feed/:path*", "/notifications/:path*", "/orgs/new"],
 };

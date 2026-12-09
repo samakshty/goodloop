@@ -1,4 +1,5 @@
 // OWNER: Anousha. /events: searchable, filterable, paginated list of opportunities.
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventList } from "@/features/discovery/EventList";
@@ -7,6 +8,14 @@ import { Pagination } from "@/features/discovery/Pagination";
 import { PAGE_SIZE, parseFilters } from "@/features/discovery/filters";
 import { getEventPage } from "@/features/discovery/queries";
 import { EventsMap } from "@/features/map/EventsMap";
+
+// Filtered and paginated URLs all point at /events so search engines don't index near-duplicates.
+export const metadata: Metadata = {
+  title: "Volunteering events near you",
+  description:
+    "Browse and filter local volunteering opportunities by cause, date and place: blood donation camps, food and clothes drives, clean-ups, teaching and more.",
+  alternates: { canonical: "/events" },
+};
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

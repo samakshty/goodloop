@@ -7,7 +7,9 @@ import { db } from "@/lib/db";
 export async function getCurrentUser() {
   const session = await auth();
   if (!session?.user?.id) return null;
-  return db.user.findUnique({ where: { id: session.user.id } });
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
+  // Banned users are treated as signed out everywhere (JWT sessions can outlive a ban).
+  return user && !user.bannedAt ? user : null;
 }
 
 /** Use in server components / actions. Redirects to /login if not allowed. */

@@ -4,10 +4,12 @@ import { ArrowLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createEvent } from "@/features/events/actions";
 import { EventForm } from "@/features/events/EventForm";
+import { getManageableOrgs } from "@/features/events/queries";
 import { requireApprovedOrganiser } from "@/lib/session";
 
 export default async function NewEventPage() {
-  await requireApprovedOrganiser();
+  const user = await requireApprovedOrganiser();
+  const organisations = await getManageableOrgs(user.id);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -27,7 +29,7 @@ export default async function NewEventPage() {
           </p>
         </CardHeader>
         <CardContent>
-          <EventForm action={createEvent} submitLabel="Create Opportunity" />
+          <EventForm action={createEvent} organisations={organisations} submitLabel="Create Opportunity" />
         </CardContent>
       </Card>
     </div>

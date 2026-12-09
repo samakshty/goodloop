@@ -37,6 +37,7 @@ async function main() {
   );
 
   await seedEvents();
+  await seedOrganisations();
 }
 
 // Demo listings owned by the demo organiser. Fixed ids make re-running safe (no duplicates),
@@ -130,6 +131,39 @@ async function seedEvents() {
     await db.event.upsert({ where: { id: e.id }, update: data, create: data });
   }
   console.log(`Seeded ${events.length} sample events`);
+}
+
+// Two verified demo organisations owned by the demo organiser; the first also owns the first demo event.
+async function seedOrganisations() {
+  const owner = await db.user.findUniqueOrThrow({ where: { email: "organiser@goodloop.test" } });
+  const orgs = [
+    {
+      slug: "green-delhi-collective",
+      name: "Green Delhi Collective",
+      description: "A volunteer group running weekend clean-ups and tree plantations across Delhi. (Demo organisation)",
+      causes: ["ENVIRONMENT", "COMMUNITY"],
+      joinPolicy: "OPEN",
+      address: "New Delhi",
+    },
+    {
+      slug: "learn-together-trust",
+      name: "Learn Together Trust",
+      description: "Free evening tutoring and mentoring for school students. Members are approved by our team. (Demo organisation)",
+      causes: ["EDUCATION"],
+      joinPolicy: "REQUEST",
+      address: "Rohini, New Delhi",
+    },
+  ] as const;
+  for (const o of orgs) {
+    const data = { ...o, causes: [...o.causes], status: "VERIFIED" as const, visibility: "PUBLIC" as const, createdById: owner.id };
+    const org = await db.organisation.upsert({ where: { slug: o.slug }, update: {}, create: data });
+    await db.organisationMember.upsert({
+      where: { organisationId_userId: { organisationId: org.id, userId: owner.id } },
+      update: {},
+      create: { organisationId: org.id, userId: owner.id, role: "OWNER", status: "ACTIVE" },
+    });
+  }
+  console.log(`Seeded ${orgs.length} demo organisations`);
 }
 
 main()

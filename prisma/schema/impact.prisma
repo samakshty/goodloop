@@ -1,0 +1,38 @@
+// OWNER: Aditya. Welfare extras (see docs/PLAN_ORGANISATIONS.md, phase 5). All additive.
+// Decision (#93): a drive is a separate record attached to an event, not new Cause values, so
+// existing causes, filters and events are untouched. Hours (#94) are stored as whole minutes.
+enum DriveKind {
+  BLOOD
+  FOOD
+  CLOTHES
+  OTHER
+}
+
+/** A measurable goal on an event, e.g. 200 units of blood or 500 meals. One per event. */
+model Drive {
+  id              String    @id @default(cuid())
+  eventId         String    @unique
+  kind            DriveKind @default(OTHER)
+  goalLabel       String
+  goalAmount      Int
+  collectedAmount Int       @default(0)
+  updatedAt       DateTime  @updatedAt
+  createdAt       DateTime  @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+/** Attendance and hours for one registration, recorded by an admin of the event's organisation. */
+model Attendance {
+  id             String   @id @default(cuid())
+  registrationId String   @unique
+  attended       Boolean  @default(true)
+  minutes        Int      @default(0)
+  recordedById   String?
+  recordedAt     DateTime @default(now())
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  recordedBy   User?        @relation("AttendanceRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([recordedById])
+}

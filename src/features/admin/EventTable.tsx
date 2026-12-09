@@ -14,10 +14,10 @@ export function EventTable({ events }: { events: AdminEvent[] }) {
       <table className="w-full text-sm">
         <thead className="bg-muted text-left">
           <tr>
-            <th className="p-3">Title</th>
-            <th className="p-3">Cause</th>
-            <th className="p-3">Organiser</th>
-            <th className="p-3 text-right">Actions</th>
+            <th scope="col" className="p-3">Title</th>
+            <th scope="col" className="p-3">Cause</th>
+            <th scope="col" className="p-3">Organiser</th>
+            <th scope="col" className="p-3 text-right">Actions</th>
           </tr>
         </thead>
         <tbody>

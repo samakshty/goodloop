@@ -1,6 +1,6 @@
 # GoodLoop Organisations Platform: Plan
 
-Status: **proposal, needs team sign-off** (see issue #62). Tracking issue: #61.
+Status: **implemented** on branch `feat/orgs-integration` (phases 0 to 5; see section 12 for decisions made while building and for the known gaps). Tracking issue: #61. Scope was confirmed in #62. Manual test checklist: [ORGANISATIONS_TESTING.md](ORGANISATIONS_TESTING.md).
 
 ## 1. Vision
 
@@ -15,15 +15,15 @@ GoodLoop grows from "browse volunteering events" into a platform for social-welf
 
 > **Scope note.** `CLAUDE.md` says the MVP is small on purpose. This roughly doubles the app, so agree it as a team first (#62). There is plenty of time before the final evaluation, so all phases are in scope; if that changes, ship phases 1 and 2 first and treat chat as the stretch.
 
-## 2. Working assumptions (to confirm in #62)
+## 2. Working assumptions (confirmed in #62)
 
 | Question | Assumption |
 |---|---|
 | Who can create an organisation? | Any signed-in user; it stays hidden until a platform admin verifies it |
 | How do people join? | Per organisation: Open, Request to join, or Invite only |
 | Chat scope | One members-only channel per organisation. No direct messages or event chats yet |
-| Notifications | In-app first; email in phase 5 |
-| Chat transport | Polling every few seconds (no new infrastructure); swappable later |
+| Notifications | In-app first; email in phase 5 (built: announcements and join decisions, via Resend when configured) |
+| Chat transport | Polling every 4 s while the tab is visible (no new infrastructure); swappable later (built) |
 | Existing organisers and events | Keep working; events may belong to an organisation or stay independent |
 | Time available | **Plenty of time before the final evaluation, so all phases are in scope.** Phase order still stands, so each phase is demoable as we go |
 
@@ -57,58 +57,163 @@ This table is the specification for the permission tests in #65.
 
 ## 4. Data model (new, additive)
 
+Source of truth: `prisma/schema/organisation.prisma` (organisations, members, invites, announcements, chat, notifications, reports, audit) and `prisma/schema/impact.prisma` (drives and attendance). The `Event.organisationId` column and the `User.bannedAt` column are added to existing tables. Names below match the schema.
+
 ```mermaid
 erDiagram
     User ||--o{ OrganisationMember : "belongs to"
+    User ||--o{ Organisation : "created (Restrict)"
     Organisation ||--o{ OrganisationMember : has
     Organisation ||--o{ Invite : issues
     Organisation ||--o{ Announcement : posts
     Organisation ||--o{ Message : "chat"
+    Organisation ||--o{ ChatRead : "unread marker"
     Organisation ||--o{ Event : "owns (optional)"
-    User ||--o{ Notification : receives
+    Organisation ||--o{ Notification : "context"
+    Organisation ||--o{ Report : "context"
+    Organisation ||--o{ AuditLog : records
+    User ||--o{ Invite : creates
+    User ||--o{ Announcement : authors
     User ||--o{ Message : writes
+    User ||--o{ ChatRead : reads
+    User ||--o{ Notification : receives
     User ||--o{ Report : files
+    User ||--o{ AuditLog : "acts (SetNull)"
+    User ||--o{ Event : "organises"
+    User ||--o{ Registration : makes
+    Event ||--o{ Registration : receives
+    Event ||--o| Drive : "goal (one per event)"
+    Registration ||--o| Attendance : "hours"
+    User ||--o{ Attendance : "records (SetNull)"
 
+    User {
+        string id PK
+        Role role "USER | ORGANISER | ADMIN"
+        OrganiserStatus organiserStatus
+        datetime bannedAt "new"
+    }
     Organisation {
         string id PK
         string slug UK
         string name
+        string description
+        string website
+        string logoUrl
+        string address
+        float lat
+        float lng
+        Cause[] causes
         JoinPolicy joinPolicy "OPEN | REQUEST | INVITE_ONLY"
         Visibility visibility "PUBLIC | PRIVATE"
         OrgStatus status "PENDING | VERIFIED | REJECTED | SUSPENDED"
+        datetime archivedAt "archive is a timestamp, not a status"
+        string statusReason
+        string createdById FK
     }
     OrganisationMember {
-        string orgId FK
+        string organisationId FK
         string userId FK
         OrgRole role "OWNER | ADMIN | MODERATOR | MEMBER"
         MemberStatus status "ACTIVE | PENDING | BANNED"
+        datetime chatMutedUntil
+        boolean chatBanned
+        boolean hiddenFromList
+        datetime joinedAt
+    }
+    Invite {
+        string id PK
+        string organisationId FK
+        string token UK
+        OrgRole role
+        string email
+        int maxUses
+        int uses
+        datetime expiresAt
+        datetime revokedAt
+        string createdById FK
     }
     Announcement {
-        string orgId FK
+        string id PK
+        string organisationId FK
         string authorId FK
         string title
+        string body
         boolean pinned
     }
     Message {
-        string orgId FK
+        string id PK
+        string organisationId FK
         string authorId FK
         string body
-        datetime deletedAt
+        datetime deletedAt "soft delete"
+        string deletedById
+    }
+    ChatRead {
+        string organisationId FK
+        string userId FK
+        datetime lastReadAt
     }
     Notification {
+        string id PK
         string userId FK
+        string organisationId FK
         NotifType type
+        string title
+        string body
+        string href
         datetime readAt
+    }
+    Report {
+        string id PK
+        string organisationId FK
+        string reporterId FK
+        ReportTarget targetType "MESSAGE | ANNOUNCEMENT | ORGANISATION | USER"
+        string targetId
+        string reason
+        string details
+        ReportStatus status "OPEN | RESOLVED | DISMISSED"
+        string resolvedById
+        string resolution
+    }
+    AuditLog {
+        string id PK
+        string organisationId FK
+        string actorId FK
+        string action
+        string targetType
+        string targetId
+        json meta
+    }
+    Event {
+        string id PK
+        string organisationId FK "new, nullable, SetNull"
+    }
+    Drive {
+        string id PK
+        string eventId FK,UK
+        DriveKind kind "BLOOD | FOOD | CLOTHES | OTHER"
+        string goalLabel
+        int goalAmount
+        int collectedAmount
+    }
+    Attendance {
+        string id PK
+        string registrationId FK,UK
+        boolean attended
+        int minutes
+        string recordedById FK
     }
 ```
 
-Also: `Invite`, `ChatRead`, `Report`, `AuditLog`, and a nullable `Event.organisationId`. The new tables go in `prisma/schema/organisation.prisma`. All changes are additive, and existing events and users keep working.
+Integrity rules in the schema: `OrganisationMember` is unique on `(organisationId, userId)`; `Report` is unique on `(reporterId, targetType, targetId)` so one person reports a target once; `Message` is a soft delete; `Drive` is one per event; `Attendance` is one per registration; hours are stored as whole minutes. All changes are additive, and existing events and users keep working.
+
+**Migrations** (all in `prisma/schema/migrations/`, apply with `prisma migrate deploy`): `20261209000000_organisations`, `20261209010000_impact`, `20261210000000_safety` (adds `User.bannedAt`, `Organisation.statusReason`, `OrganisationMember.hiddenFromList`, `Report.details`, `Report.resolution` and the unique report index). The safety migration was written by hand; see section 12 (known gaps).
 
 ## 5. Key technical decisions
 
-**Permissions go through one set of helpers.** `requireOrgRole(orgId, minRole)` and friends (#65) are the only place org roles are checked, mirroring `requireRole` for platform roles. Server actions never check roles inline. Every cell of the matrix above becomes a test.
+**Permissions go through one set of helpers.** Pure logic lives in `src/features/organisations/permissions.ts` (`hasMinRole`, `can(action, subject, ctx)`, `canViewer`, `subjectsFor`, and the decision helpers `canChangeMemberRole`, `canRemoveMember`, `canLeave`, `canModerateMember`, `canTransferOwnership`); the database-backed helpers in `src/lib/org-session.ts` are `getOrgMembership`, `countActiveOwners`, `requireOrgMember`, `requireOrgRole(orgId, minRole)`, `requireOrgAction(orgId, action)`, `requireOrgBySlug(slug, minRole)` and `requireEventOrgAdmin(eventId)`. They are the only place org roles are checked, mirroring `requireRole` for platform roles. Server actions never check roles inline. `requireOrgAction` is used where the matrix has a platform-admin cell (chat read and moderation, reports). Every cell of the matrix above is a test (`permissions.test.ts`).
 
-**Chat transport.** Vercel serverless functions can't hold WebSocket connections. Options:
+**Chat transport (decided and built: polling).** Vercel serverless functions can't hold WebSocket connections. Options:
 
 | Option | Cost | Verdict |
 |---|---|---|
@@ -118,11 +223,11 @@ Also: `Invite`, `ChatRead`, `Report`, `AuditLog`, and a nullable `Event.organisa
 
 The chat API is a small transport-agnostic contract (#82) so the UI doesn't change when the transport does.
 
-**Notifications.** Created on write (announcement, join decision, role change) with a batched fan-out insert, and read in the navbar bell.
+**Notifications.** Created on write (announcement, join decision, role change and others) with a batched fan-out insert, and read in the navbar bell and at `/notifications`. Types: `ANNOUNCEMENT`, `JOIN_REQUEST`, `JOIN_APPROVED`, `JOIN_REJECTED`, `ROLE_CHANGED`, `INVITE`, `ORG_VERIFIED`, `ORG_REJECTED`, `ORG_SUSPENDED`, `EVENT_CREATED`, `MESSAGE_REMOVED`. Read notifications older than 60 days are deleted when the owner opens `/notifications`.
 
 **Organisation verification.** New organisations are hidden until a platform admin verifies them, the same idea as approving organiser accounts today. This is the main spam control.
 
-**Existing data.** `Event.organisationId` is nullable. Independent events keep working; the migration decision is in #76.
+**Existing data.** `Event.organisationId` is nullable. Independent events keep working; the migration decision is in #76. Decision for #76 (built): events stay independent (`organisationId` null) unless someone runs `scripts/migrate-organisers-to-orgs.ts --apply`, an opt-in idempotent script that creates a personal organisation per approved organiser and attaches their events. The platform `ORGANISER` role keeps gating who may create listings; organisation roles only apply inside an organisation.
 
 ## 6. Phases and issues
 
@@ -224,5 +329,59 @@ There are no automated tests today (#63 fixes that first). Rules for this epic:
 ## 10. Open questions
 
 1. ~~When is the final evaluation?~~ Answered: there is plenty of time, so all phases are in scope.
-2. Confirm the assumptions in section 2.
-3. Should "Organisation" replace the platform `ORGANISER` role in the long run, or live alongside it?
+2. ~~Confirm the assumptions in section 2.~~ Answered in #62 (see the design decisions in the project report).
+3. ~~Should "Organisation" replace the platform `ORGANISER` role?~~ Answered: it lives alongside it. The extra organisation-level "Organiser" role that was proposed in #62 was **not built**; the ladder is Member < Moderator < Admin < Owner.
+
+## 11. Chat contract (#82)
+
+Decision: polling now (every 4 s while the tab is visible, exponential back-off on errors); Pusher, Ably or Neon Realtime later. The UI (`src/features/chat/ChatView.tsx`) only uses the types in `src/features/chat/contract.ts` (`ChatApi`: `listMessages({ orgId, after | before, limit })`, `sendMessage(orgId, body)`, `deleteMessage(id)`); swapping transport means changing the polling effect, not the screens. Messages are oldest first, cursor = message id ordered by (createdAt, id), deleted bodies never leave the server, authors expose name and initials only.
+
+## 12. As built: decisions, routes, audit actions, environment
+
+### Decisions made during implementation
+
+- **Four organisation roles, not five.** The proposed org-level "Organiser" role was dropped. Admins and owners manage the organisation's events. Attaching an event to an organisation requires being an ACTIVE ADMIN or OWNER of a non-archived organisation (`canAttachEventToOrg`); the platform `ORGANISER` role still gates who may create listings.
+- **Archive is `Organisation.archivedAt`, not a status value.** Statuses are `PENDING`, `VERIFIED`, `REJECTED`, `SUSPENDED`. Allowed transitions (`status.ts`): PENDING to VERIFIED or REJECTED; VERIFIED to SUSPENDED; SUSPENDED to VERIFIED (reinstate); REJECTED to VERIFIED (re-review). Rejecting and suspending require a reason, stored in `statusReason`.
+- **Only VERIFIED organisations are listed and writable** (`orgAccess`): directory, profile, joining, announcements, events and settings are blocked otherwise.
+- **Chat:** polling every 4 s (`POLL_MS` in `ChatView.tsx`); messages 1 to 1000 characters; rate limit 10 messages per 10 s per user; mute presets 5 min, 1 h, 1 day, 7 days; page size default 50, max 100. Chat mute and ban are fields on the membership (`chatMutedUntil`, `chatBanned`), separate from the org-level `BANNED` status.
+- **Platform admin in chat:** read and moderate only, never send (matrix cell "read only, for moderation").
+- **Reports:** one report per reporter and target (unique index); a platform admin acts from `/admin/reports`: remove the content, suspend the organisation, ban the user, or dismiss, with a resolution note; every outcome is audited.
+- **Platform user ban:** `User.bannedAt`, set by the `BAN_USER` report outcome and audited as `user.ban`. Account deletion is self-service at `/me/privacy` and audited as `user.delete`; data export is JSON at `/api/me/export`. Members can set `hiddenFromList`, and a disclosure of what admins can see is shown before joining.
+- **Drives (#93)** are a separate one-per-event record, not new `Cause` values. **Hours (#94)** are whole minutes on `Attendance`, recorded by org admins only after the event has started, with a CSV export. **Analytics (#96)** and the org audit page are ADMIN+.
+- **Existing organisers:** nothing is migrated automatically; `scripts/migrate-organisers-to-orgs.ts` is a dry run unless `--apply` is passed.
+- **Email (#95):** no SDK. `src/features/notifications/email.ts` calls Resend over `fetch` when `RESEND_API_KEY` is set (sender `EMAIL_FROM`, default `GoodLoop <onboarding@resend.dev>`), otherwise it only logs a masked address. Only `ANNOUNCEMENT`, `JOIN_APPROVED` and `JOIN_REJECTED` are emailed, capped at 500 recipients per fan-out, 5 at a time; sending never throws.
+
+### Routes
+
+| Area | Routes |
+|---|---|
+| Organisations | `/orgs`, `/orgs/new`, `/orgs/[slug]`, `/orgs/[slug]/announcements`, `/orgs/[slug]/chat`, `/orgs/[slug]/drives`, `/orgs/[slug]/hours`, `/orgs/[slug]/hours/export` (CSV), `/orgs/[slug]/analytics`, `/orgs/[slug]/audit` |
+| Org admin | `/orgs/[slug]/manage` (layout), `/orgs/[slug]/manage/members`, `/manage/requests`, `/manage/settings`, `/manage/events` |
+| Invites and people | `/invite/[token]`, `/me/organisations`, `/me/privacy`, `/feed`, `/notifications`, `/privacy`, `/api/me/export` |
+| Platform admin | `/admin` (now includes organisation verification), `/admin/reports`, `/admin/audit` |
+
+Middleware (`src/middleware.ts`) requires login for `/me`, `/feed`, `/notifications` and `/orgs/new`; role checks for everything else happen on the server.
+
+### Audit actions (`src/features/audit/entry.ts`)
+
+`org.verify`, `org.reject`, `org.suspend`, `org.reinstate`, `org.archive`, `org.settings_update`, `org.transfer`, `member.role_change`, `member.remove`, `member.ban`, `member.unban`, `member.chat_mute`, `member.chat_unmute`, `member.chat_ban`, `member.chat_unban`, `message.delete`, `announcement.delete`, `report.resolve`, `report.dismiss`, `user.ban`, `user.delete`, `invite.revoke`, `request.approve`, `request.deny`. Secret-looking metadata keys are dropped and long strings truncated.
+
+### Environment variables added
+
+| Variable | Purpose |
+|---|---|
+| `RESEND_API_KEY` | Optional. Enables real email through Resend; without it emails are only logged |
+| `EMAIL_FROM` | Sender address, e.g. `GoodLoop <noreply@your-verified-domain>` (the domain must be verified in Resend) |
+
+### Deploying: new migrations
+
+Run `pnpm prisma migrate deploy` (production does this on deploy) to apply `organisations`, `impact` and `safety` after `init` and `event`. Never run `migrate dev` against production.
+
+### Known gaps
+
+- **Email opt-out:** there is no per-user preference or unsubscribe; users cannot turn off the emails for the three emailed notification types.
+- **Volunteer certificate:** not built; hours have a CSV export only.
+- **Not verified in a real browser:** the implementation is covered by unit tests (25 files, 519 tests at the time of writing) but the screens have not been walked through in a browser, and no new screenshots exist yet. Use [ORGANISATIONS_TESTING.md](ORGANISATIONS_TESTING.md).
+- **Hand-written safety migration:** `20261210000000_safety` was written by hand, not generated. Before relying on it, run `prisma migrate dev` against a dev Neon branch and confirm it reports no drift.
+- **Database-backed permission tests** against a separate Neon test branch are not in place; tests cover the pure rules.
+- **Chat load** with polling has not been measured.

@@ -22,6 +22,7 @@ model User {
   role            Role            @default(USER)
   organiserStatus OrganiserStatus @default(NONE)
   createdAt       DateTime        @default(now())
+  bannedAt        DateTime?
 
   accounts Account[]
   sessions Session[]
@@ -29,6 +30,18 @@ model User {
   // Back-relations to other owners' models (kept here so their files stay self-contained)
   events        Event[]
   registrations Registration[]
+
+  // Organisations platform back-relations (organisation.prisma)
+  organisationsCreated Organisation[]       @relation("OrganisationCreator")
+  orgMemberships       OrganisationMember[] @relation("OrganisationMemberUser")
+  invitesCreated       Invite[]             @relation("InviteCreator")
+  announcements        Announcement[]       @relation("AnnouncementAuthor")
+  messages             Message[]            @relation("MessageAuthor")
+  chatReads            ChatRead[]           @relation("ChatReadUser")
+  notifications        Notification[]       @relation("NotificationUser")
+  reports              Report[]             @relation("ReportReporter")
+  auditLogs            AuditLog[]           @relation("AuditActor")
+  attendancesRecorded  Attendance[]         @relation("AttendanceRecorder")
 }
 
 model Account {

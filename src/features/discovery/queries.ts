@@ -4,6 +4,7 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import type { Cause, Event } from "@/features/events/types";
+import { orgAccess, type OrgStatus } from "@/features/organisations/status";
 import { rankEvents } from "@/features/registrations/rank";
 import { getRankUser } from "@/features/registrations/queries";
 
@@ -46,13 +47,22 @@ function buildWhere({ cause, from, to, location, q }: EventFilters): Prisma.Even
   return where;
 }
 
+const orgBadge = { select: { name: true, slug: true, status: true, archivedAt: true } } as const;
+
+/** Only verified, non-archived organisations get a public badge. */
+export function publicOrg(o: { name: string; slug: string; status: OrgStatus; archivedAt: Date | null } | null) {
+  return o && orgAccess(o.status).listed && !o.archivedAt ? { name: o.name, slug: o.slug } : null;
+}
+
 export async function getEvents(filters: EventFilters = {}): Promise<Event[]> {
   const { sort = "soonest", page = 1, pageSize } = filters;
-  return db.event.findMany({
+  const rows = await db.event.findMany({
+    include: { organisation: orgBadge },
     where: buildWhere(filters),
     orderBy: sort === "newest" ? { createdAt: "desc" } : { startsAt: "asc" },
     ...(pageSize ? { skip: (Math.max(1, page) - 1) * pageSize, take: pageSize } : {}),
   });
+  return rows.map(({ organisation, ...e }) => ({ ...e, organisation: publicOrg(organisation) }));
 }
 
 /** Total number of events matching the filters (ignores page/pageSize). */
@@ -87,7 +97,8 @@ export async function getEventPage(filters: EventFilters, pageSize: number) {
 }
 
 export async function getEventById(id: string): Promise<Event | null> {
-  return db.event.findFirst({ where: { id, status: "PUBLISHED" } });
+  const row = await db.event.findFirst({ where: { id, status: "PUBLISHED" }, include: { organisation: orgBadge } });
+  return row ? { ...row, organisation: publicOrg(row.organisation) } : null;
 }
 
 /**
@@ -97,9 +108,9 @@ export async function getEventById(id: string): Promise<Event | null> {
 export async function getEventDetail(id: string) {
   const row = await db.event.findFirst({
     where: { id, status: "PUBLISHED" },
-    include: { organiser: { select: { name: true } }, _count: { select: { registrations: true } } },
+    include: { organiser: { select: { name: true } }, organisation: orgBadge, _count: { select: { registrations: true } } },
   });
   if (!row) return null;
-  const { organiser, _count, ...event } = row;
-  return { event: event as Event, organiserName: organiser.name, registrationCount: _count.registrations };
+  const { organiser, _count, organisation, ...event } = row;
+  return { event: { ...event, organisation: publicOrg(organisation) } as Event, organiserName: organiser.name, registrationCount: _count.registrations };
 }

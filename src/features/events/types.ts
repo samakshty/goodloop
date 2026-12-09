@@ -17,8 +17,11 @@ export type Event = {
   lng: number;
   capacity: number | null;
   organiserId: string;
+  organisationId?: string | null;
   status?: EventStatus;
   createdAt?: Date;
+  /** Public badge info; only set for verified, non-archived organisations. */
+  organisation?: { name: string; slug: string } | null;
   organiser?: {
     id?: string;
     name: string | null;

@@ -6,6 +6,8 @@ import { CalendarDays, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cancelRegistration } from "@/features/registrations/actions";
+import { getMyHours } from "@/features/hours/queries";
+import { formatMinutes } from "@/features/hours/totals";
 import { getMyRegistrations } from "@/features/registrations/queries";
 import { getCurrentUser } from "@/lib/session";
 
@@ -15,6 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   if (!user) redirect("/login?callbackUrl=/me");
 
   const registrations = await getMyRegistrations();
+  const hours = await getMyHours(user.id);
   const now = new Date();
   const ended = (r: (typeof registrations)[number]) => (r.event.endsAt ?? r.event.startsAt) < now;
   const upcoming = registrations.filter((r) => !ended(r));
@@ -29,6 +32,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         </div>
         <Button asChild variant="outline" size="sm"><Link href="/me/profile">Profile</Link></Button>
       </div>
+
+      {hours.events > 0 && (
+        <p className="rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+          <span className="font-semibold">{formatMinutes(hours.minutes)}</span> volunteered across{" "}
+          <span className="font-semibold">{hours.events}</span> {hours.events === 1 ? "event" : "events"} attended.
+        </p>
+      )}
 
       {registrations.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center">

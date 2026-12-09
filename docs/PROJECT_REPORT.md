@@ -5,9 +5,9 @@
   
 **Live prototype:** https://goodloop-pi.vercel.app  
 **Source code:** https://github.com/Saransh-Jainbu/goodloop (MIT licensed)  
-**Last updated:** 19 November 2026
+**Last updated:** 9 December 2026
 
-> **How to read this report.** GoodLoop is described as it will be at the final evaluation: the **MVP, which is built, deployed and tested**, plus the **organisations platform, which is designed, planned and broken into issues but not yet built**. Every table and diagram marks which is which. Planned items use the word **Planned**; in diagrams they have dashed borders. Nothing marked Planned is claimed to work today.
+> **How to read this report.** GoodLoop is described as it will be at the final evaluation: the **MVP, which is built, deployed and tested**, plus the **organisations platform, which is now implemented** on branch `feat/orgs-integration` (unit-tested, but **not yet verified in a browser or deployed**; see section 8 and `docs/ORGANISATIONS_TESTING.md`). The mid-evaluation numbers in sections 7, 9 and 12 (codebase size, defect log, measurements) describe the MVP as measured on 19 November 2026 and have not been re-measured. The one item still marked Planned is the optional managed real-time chat transport.
 
 ## Report checklist
 
@@ -24,7 +24,7 @@
 | User or stakeholder feedback | 10 |
 | Updated risk analysis | 11 |
 | Performance or accuracy results | 12 |
-| Screenshots or demo evidence | 14 (and Appendix B for planned screens) |
+| Screenshots or demo evidence | 14 (and Appendix B for organisation wireframes) |
 | Statement of work completed and work remaining | 13 |
 
 ---
@@ -38,11 +38,11 @@ GoodLoop is a web platform, in the spirit of Luma but built for **social good**,
 **What GoodLoop becomes.** Two layers on one platform:
 
 1. **Discovery and registration (built).** Volunteers browse, search, filter and map events, then register interest. Approved organisers publish and manage events and see who registered. Admins moderate.
-2. **Organisations (planned).** Welfare groups create an organisation with a public profile. People join it (openly, by request or by invite). Organisation admins post announcements, members chat in a members-only channel, and events and drives live under the organisation, with goals and volunteer hours. Platform admins verify organisations and moderate content.
+2. **Organisations (built).** Welfare groups create an organisation with a public profile. People join it (openly, by request or by invite). Organisation admins post announcements, members chat in a members-only channel, and events and drives live under the organisation, with goals and volunteer hours. Platform admins verify organisations and moderate content.
 
-**Status at this submission.** Layer 1 is complete, live and tested. Layer 2 has a reviewed plan (`docs/PLAN_ORGANISATIONS.md`), a permission model, a data model and 36 sized, owned issues with acceptance criteria. Work on it starts after the team confirms the scope.
+**Status at this submission.** Layer 1 is complete, live and tested. Layer 2 is implemented per `docs/PLAN_ORGANISATIONS.md` (phases 0 to 5, 36 issues) with 519 passing unit tests across 25 files. Remaining before release: a browser walkthrough, screenshots, applying the three new migrations to production, and the known gaps in section 8.
 
-> **Scope note.** The cause list in the database is `ENVIRONMENT, EDUCATION, HEALTH, COMMUNITY, ANIMALS, OTHER`. Blood donation maps to HEALTH and food and clothes drives to COMMUNITY. Dedicated welfare categories and drive goals (for example "200 units of blood collected") are planned (issue #93).
+> **Scope note.** The cause list in the database is `ENVIRONMENT, EDUCATION, HEALTH, COMMUNITY, ANIMALS, OTHER`. Blood donation maps to HEALTH and food and clothes drives to COMMUNITY. Drive goals (for example "200 units of blood collected") are a separate per-event record (`Drive`, issue #93) rather than new categories.
 
 ---
 
@@ -56,14 +56,13 @@ There are **two separate role systems**, so a person can be, for example, a plat
 |---|---|---|---|
 | **Volunteer** (`USER`) | Platform | Built | Browses, filters and registers interest in events; manages registrations and profile |
 | **Organiser** (`ORGANISER`) | Platform | Built | An individual approved by a platform admin; publishes and manages independent events and sees registrations |
-| **Admin** (`ADMIN`) | Platform | Built | Approves organisers, removes events, sees platform stats and users. Will also verify organisations and handle reports |
-| **Owner** | Organisation | Planned | Creates the organisation; transfers ownership or archives it |
-| **Admin** | Organisation | Planned | Manages members, settings, join requests and announcements |
-| **Organiser** | Organisation | Planned (proposed) | Creates and manages the organisation's events and sees their registrations; cannot manage members or settings |
-| **Moderator** | Organisation | Planned | Moderates chat: delete messages, mute and ban from chat |
-| **Member** | Organisation | Planned | Joins, reads announcements, chats, registers for the organisation's events |
+| **Admin** (`ADMIN`) | Platform | Built | Approves organisers, removes events, sees platform stats and users. Also verifies and suspends organisations and handles reports |
+| **Owner** | Organisation | Built | Creates the organisation; transfers ownership or archives it |
+| **Admin** | Organisation | Built | Manages members, settings, join requests, announcements, events, drives and hours |
+| **Moderator** | Organisation | Built | Moderates chat: delete messages, mute and ban from chat |
+| **Member** | Organisation | Built | Joins, reads announcements, chats, registers for the organisation's events |
 
-Organisation roles form a ladder (Member < Moderator < Organiser < Admin < Owner): each role includes everything below it, so one helper, `requireOrgRole(orgId, minRole)`, can enforce permissions everywhere.
+Organisation roles form a ladder (Member < Moderator < Admin < Owner; a proposed extra Organiser role was not built): each role includes everything below it, so one helper, `requireOrgRole(orgId, minRole)`, can enforce permissions everywhere.
 
 ### 2.2 Functional requirements
 
@@ -81,7 +80,7 @@ Organisation roles form a ladder (Member < Moderator < Organiser < Admin < Owner
 | O4 | Relevance ordering ("Recommended") from the user's past registrations | Built |
 | SEO | Search-engine metadata, sitemap, robots.txt, share image | Built |
 
-**Organisations platform (planned; issue numbers in section 13)**
+**Organisations platform (built; issue numbers in section 13)**
 
 | ID | Requirement | Phase |
 |---|---|---|
@@ -89,9 +88,9 @@ Organisation roles form a ladder (Member < Moderator < Organiser < Admin < Owner
 | FR8 | Public organisation profile and a searchable directory (by cause and location) | 1 |
 | FR9 | Membership: join an open organisation, request to join, or join by invite link; leave; remove and ban members | 1 |
 | FR10 | Organisation roles and member management; transfer ownership; archive | 1 |
-| FR11 | Events belong to an organisation; org admins and organisers manage them; independent events keep working | 1 |
+| FR11 | Events belong to an organisation; org admins and owners manage them; independent events keep working | 1 |
 | FR12 | Announcements: post, edit, pin and delete; members see them on the organisation page and in a feed | 2 |
-| FR13 | Notifications: in-app bell and list (announcements, join decisions, role changes, new events); email later | 2, 5 |
+| FR13 | Notifications: in-app bell and list (announcements, join decisions, role changes, new events); email for announcements and join decisions when Resend is configured | 2, 5 |
 | FR14 | Members-only chat per organisation with moderation (delete, mute, ban, report), rate limits and unread counts | 3 |
 | FR15 | Platform admin verifies, rejects and suspends organisations; reports queue; audit log; privacy controls | 4 |
 | FR16 | Welfare extras: drives with goals and progress, volunteer hours and attendance, organisation analytics | 5 |
@@ -101,11 +100,11 @@ Organisation roles form a ladder (Member < Moderator < Organiser < Admin < Owner
 | Area | Requirement | Status |
 |---|---|---|
 | Security | Passwords hashed (bcrypt); permissions enforced on the server for every action, not only in the UI; every input validated with zod; ownership checks on every write; no secrets in the repository | Met for the MVP; to be extended by the permission matrix tests |
-| Privacy | Organisation admins see members' names and emails, so this is disclosed before joining; members can hide from public lists; account deletion anonymises chat messages | Planned (issue #91) |
+| Privacy | Organisation admins see members' names and emails, so this is disclosed before joining; members can hide from public lists; account deletion anonymises chat messages | Built (#91): disclosure before joining, hide from member list, JSON export, account deletion |
 | Usability and accessibility | Responsive, mobile first; labelled controls; skip link; reduced motion respected; WCAG AA colour contrast; automated audit with zero findings | Met and measured (section 9) |
 | Performance | Page time to first byte well under 1 second; chat messages appear within about 5 seconds | Met for the MVP (section 12); chat target to be measured |
 | Maintainability | One owner per area, small PRs, CI on every PR, code review | Met |
-| Testability | Unit tests in CI; database-backed permission tests against a separate test branch | Unit tests built; permission tests planned (#63, #65) |
+| Testability | Unit tests in CI; database-backed permission tests against a separate test branch | 519 unit tests including a table-driven permission matrix; database-backed permission tests still planned |
 | Deployability | `main` deploys automatically; schema changes are committed migrations | Met |
 
 ### 2.4 Design decisions
@@ -115,11 +114,13 @@ Organisation roles form a ladder (Member < Moderator < Organiser < Admin < Owner
 | Any signed-in user can create an organisation, pending admin verification | Agreed (issue #62: project owner and Anousha) |
 | Join policy is set per organisation: Open, Request to join, or Invite only | Agreed (#62) |
 | One members-only chat channel per organisation; polling transport first | Agreed (#62) |
-| In-app notifications first, email later | Agreed (#62) |
+| In-app notifications first, email later | Agreed (#62); email built (#95) |
 | The platform `ORGANISER` role stays alongside organisations; existing events keep working | Agreed (#62) |
 | All phases of the plan are in scope (there is ample time) | Agreed (#62) |
-| An extra organisation-level "Organiser" role (event lead) between Moderator and Admin | **Proposed**; questions posted on #62, awaiting Anousha and Aditya |
-| Org organisers publish under a verified organisation without needing separate platform-organiser approval | **Proposed**; awaiting answers on #62 |
+| An extra organisation-level "Organiser" role (event lead) between Moderator and Admin | **Not built**; the ladder is Member < Moderator < Admin < Owner and admins manage events |
+| Org organisers publish under a verified organisation without needing separate platform-organiser approval | **Not built**; attaching an event to an organisation needs ADMIN or OWNER there, and the platform ORGANISER role still gates listings |
+| Archive is a timestamp (`archivedAt`), not a status value | Built |
+| Chat polls every 4 s; email through Resend over `fetch` (no SDK) | Built |
 | Chapters (parent and child organisations) | Deferred to a later phase |
 
 ### 2.5 Out of scope
@@ -129,7 +130,7 @@ Payments, direct messages, recurring events, ratings, a machine-learning recomme
 
 ## 3. System architecture and design
 
-GoodLoop is a single Next.js application with no separate backend. Server components read data, Server Actions perform writes, and everything talks to one PostgreSQL database. Dashed boxes are planned additions.
+GoodLoop is a single Next.js application with no separate backend. Server components read data, Server Actions perform writes, and everything talks to one PostgreSQL database. Dashed boxes are planned additions (only the optional email provider and managed real-time service remain planned).
 
 ```mermaid
 flowchart LR
@@ -139,9 +140,9 @@ flowchart LR
         SC[Server components: reads]
         SA[Server Actions: writes, zod validation, permission checks]
         AU[Auth.js v5: credentials + JWT]
-        PH["Permission helpers: requireRole, requireOrgRole"]:::planned
-        CH["Chat API: list / send / delete, polled every 3-5 s"]:::planned
-        NT["Notification fan-out on write"]:::planned
+        PH["Permission helpers: requireRole, requireOrgRole, requireOrgAction"]
+        CH["Chat actions: list / send / delete, polled every 4 s"]
+        NT["Notification fan-out on write"]
     end
     SC -->|Prisma 6| N[(Neon PostgreSQL)]
     SA -->|Prisma 6| N
@@ -150,7 +151,7 @@ flowchart LR
     CH --> N
     NT --> N
     B -->|map tiles| OSM[OpenStreetMap]
-    NT -.->|later| EM["Email provider (Resend)"]:::planned
+    NT -->|fetch, if RESEND_API_KEY set| EM["Email provider (Resend)"]
     classDef planned stroke-dasharray: 5 5,stroke:#0f8a5f,fill:#ecfdf5,color:#064e3b;
 ```
 
@@ -164,10 +165,10 @@ flowchart LR
 - **Maps load only in the browser** (Leaflet through `next/dynamic` with SSR off).
 - **Pooled and direct database connections:** the app uses Neon's pooled string, migrations use the direct one.
 
-**Planned (organisations)**
-- **One permission layer.** `requireOrgRole(orgId, minRole)` and its helpers are the only place organisation roles are checked, mirroring `requireRole` for platform roles. Server actions never check roles inline, and every cell of the permission matrix (Appendix A) becomes a test.
-- **Chat over polling, behind a small contract.** Vercel serverless functions cannot hold WebSocket connections. The chat uses short polling (every 3 to 5 seconds, only while the tab is visible) behind a transport-agnostic contract (`listMessages`, `sendMessage`, `deleteMessage`), so the transport can move to a managed real-time service (Pusher or Ably) later without changing the UI.
-- **Notifications on write.** Announcements, join decisions and role changes create notification rows with one batched insert per fan-out. The navbar bell reads them.
+**Built (organisations)**
+- **One permission layer.** `requireOrgRole(orgId, minRole)`, `requireOrgAction(orgId, action)` and their helpers (`src/lib/org-session.ts`, pure rules in `src/features/organisations/permissions.ts`) are the only place organisation roles are checked, mirroring `requireRole` for platform roles. Server actions never check roles inline, and every cell of the permission matrix (Appendix A) becomes a test.
+- **Chat over polling, behind a small contract.** Vercel serverless functions cannot hold WebSocket connections. The chat uses short polling (every 4 seconds, only while the tab is visible) behind a transport-agnostic contract (`listMessages`, `sendMessage`, `deleteMessage`), so the transport can move to a managed real-time service (Pusher or Ably, **planned, optional**) later without changing the UI.
+- **Notifications on write.** Announcements, join decisions and role changes create notification rows with one batched insert per fan-out. The navbar bell reads them; announcements and join decisions are also emailed when Resend is configured.
 - **Verification gate.** New organisations are hidden until a platform admin verifies them, the same idea as approving organiser accounts today. This is the main spam control.
 - **Backward compatibility.** `Event.organisationId` is nullable, so independent events keep working; all schema changes are additive.
 
@@ -177,7 +178,7 @@ flowchart LR
 
 ### 4.1 Use-case diagram (final system)
 
-Dashed items are planned.
+All use cases are built.
 
 ```mermaid
 flowchart LR
@@ -193,14 +194,14 @@ flowchart LR
         UC5(View, manage and export registrations)
         UC6(Approve or reject organisers)
         UC7(Remove events; view stats and users)
-        UC8("Create an organisation"):::planned
-        UC9("Browse organisations and join / request / use invite"):::planned
-        UC10("Manage members, roles, requests, settings"):::planned
-        UC11("Post announcements; see member feed"):::planned
-        UC12("Chat with members; moderate chat"):::planned
-        UC13("Receive notifications"):::planned
-        UC14("Verify or suspend organisations; handle reports"):::planned
-        UC15("Record hours and drive progress"):::planned
+        UC8("Create an organisation")
+        UC9("Browse organisations and join / request / use invite")
+        UC10("Manage members, roles, requests, settings")
+        UC11("Post announcements; see member feed")
+        UC12("Chat with members; moderate chat")
+        UC13("Receive notifications")
+        UC14("Verify or suspend organisations; handle reports")
+        UC15("Record hours and drive progress")
     end
     V --> UC1 & UC2 & UC3 & UC8 & UC9 & UC13
     O --> UC1 & UC4 & UC5
@@ -239,13 +240,13 @@ flowchart LR
     P5 --> DB1
     P5 --> DB2
     DB3 --> P4
-    U --> P6["6. Organisations and membership"]:::planned
-    P6 <--> DB4[(Organisation, Member, Invite)]:::planned
-    U --> P7["7. Announcements and notifications"]:::planned
-    P7 <--> DB5[(Announcement, Notification)]:::planned
-    U --> P8["8. Chat"]:::planned
-    P8 <--> DB6[(Message, ChatRead)]:::planned
-    P5 --> DB7[(Report, AuditLog)]:::planned
+    U --> P6["6. Organisations and membership"]
+    P6 <--> DB4[(Organisation, Member, Invite)]
+    U --> P7["7. Announcements and notifications"]
+    P7 <--> DB5[(Announcement, Notification)]
+    U --> P8["8. Chat"]
+    P8 <--> DB6[(Message, ChatRead)]
+    P5 --> DB7[(Report, AuditLog)]
     DB4 --> P4
     classDef planned stroke-dasharray: 5 5,stroke:#0f8a5f,fill:#ecfdf5,color:#064e3b;
 ```
@@ -284,7 +285,7 @@ sequenceDiagram
     App-->>V: "You're registered" (spots taken updates)
 ```
 
-### 4.6 Sequence diagram: create and verify an organisation, then join (planned)
+### 4.6 Sequence diagram: create and verify an organisation, then join (built)
 
 ```mermaid
 sequenceDiagram
@@ -305,7 +306,7 @@ sequenceDiagram
     App->>DB: Member ACTIVE + Notification
 ```
 
-### 4.7 Sequence diagram: announcement and chat (planned)
+### 4.7 Sequence diagram: announcement and chat (built)
 
 ```mermaid
 sequenceDiagram
@@ -320,7 +321,7 @@ sequenceDiagram
     App-->>M1: Bell shows 1 unread
     M1->>App: sendMessage (ACTIVE member, rate limit, 1-1000 chars)
     App->>DB: Message
-    loop every 3-5 s while the tab is visible
+    loop every 4 s while the tab is visible
         M2->>App: listMessages(after = last id)
         App->>DB: indexed query on (org, time)
         App-->>M2: new messages
@@ -329,7 +330,7 @@ sequenceDiagram
 
 ### 4.8 State diagrams
 
-Event status (built) and organisation and membership lifecycles (planned):
+Event status, organisation lifecycle and membership lifecycle (all built):
 
 ```mermaid
 stateDiagram-v2
@@ -347,7 +348,8 @@ stateDiagram-v2
     PENDING --> REJECTED: platform admin rejects
     VERIFIED --> SUSPENDED: platform admin suspends
     SUSPENDED --> VERIFIED: reinstated
-    VERIFIED --> ARCHIVED: owner archives
+    REJECTED --> VERIFIED: re-reviewed
+    VERIFIED --> VERIFIED: owner archives (archivedAt set, status unchanged)
 ```
 
 ```mermaid
@@ -373,10 +375,10 @@ flowchart TD
     S --> D
     R -- Yes --> G[Register interest]
     G --> M[My registrations]
-    L --> OR["Browse organisations"]:::planned
-    OR --> OP["Organisation profile"]:::planned
-    OP --> J["Join / request / invite"]:::planned
-    J --> OA["Announcements, events, chat"]:::planned
+    L --> OR["Browse organisations"]
+    OR --> OP["Organisation profile"]
+    OP --> J["Join / request / invite"]
+    J --> OA["Announcements, events, chat"]
     OA --> D
     classDef planned stroke-dasharray: 5 5,stroke:#0f8a5f,fill:#ecfdf5,color:#064e3b;
 ```
@@ -385,9 +387,9 @@ flowchart TD
 
 ## 5. Database and data design
 
-PostgreSQL on **Neon**, accessed through **Prisma 6** with a multi-file schema (`prisma/schema/`), one file per area. The first diagram is what exists today, with two migrations applied (`init`, `event`). The second diagram is the planned organisations model; none of it exists yet.
+PostgreSQL on **Neon**, accessed through **Prisma 6** with a multi-file schema (`prisma/schema/`), one file per area. Five migrations exist: `init`, `event` (live in production) and `organisations`, `impact`, `safety` (new; apply with `prisma migrate deploy`). The first diagram is the original MVP model; the second is the organisations model as built, matching `prisma/schema/*.prisma`.
 
-**Built (live today)**
+**MVP model (live in production)**
 
 ```mermaid
 erDiagram
@@ -427,108 +429,160 @@ erDiagram
     }
 ```
 
-**Planned (organisations; all additive)**
-
-*Core: organisations, members, invites and events*
+**Organisations model (built; all additive)**
 
 ```mermaid
 erDiagram
     User ||--o{ OrganisationMember : "belongs to"
+    User ||--o{ Organisation : "created (Restrict)"
     Organisation ||--o{ OrganisationMember : has
     Organisation ||--o{ Invite : issues
+    Organisation ||--o{ Announcement : posts
+    Organisation ||--o{ Message : "chat"
+    Organisation ||--o{ ChatRead : "unread marker"
     Organisation ||--o{ Event : "owns (optional)"
+    Organisation ||--o{ Notification : "context"
+    Organisation ||--o{ Report : "context"
+    Organisation ||--o{ AuditLog : records
+    User ||--o{ Invite : creates
+    User ||--o{ Announcement : authors
+    User ||--o{ Message : writes
+    User ||--o{ ChatRead : reads
+    User ||--o{ Notification : receives
+    User ||--o{ Report : files
+    User ||--o{ AuditLog : "acts (SetNull)"
+    User ||--o{ Event : "organises"
+    User ||--o{ Registration : makes
+    Event ||--o{ Registration : receives
+    Event ||--o| Drive : "goal (one per event)"
+    Registration ||--o| Attendance : "hours"
+    User ||--o{ Attendance : "records (SetNull)"
 
+    User {
+        string id PK
+        Role role "USER | ORGANISER | ADMIN"
+        OrganiserStatus organiserStatus
+        datetime bannedAt "new"
+    }
     Organisation {
         string id PK
         string slug UK
         string name
+        string description
+        string website
+        string logoUrl
+        string address
+        float lat
+        float lng
+        Cause[] causes
         JoinPolicy joinPolicy "OPEN | REQUEST | INVITE_ONLY"
         Visibility visibility "PUBLIC | PRIVATE"
-        OrgStatus status "PENDING | VERIFIED | REJECTED | SUSPENDED | ARCHIVED"
+        OrgStatus status "PENDING | VERIFIED | REJECTED | SUSPENDED"
+        datetime archivedAt "archive is a timestamp, not a status"
+        string statusReason
         string createdById FK
     }
     OrganisationMember {
-        string orgId FK
+        string organisationId FK
         string userId FK
-        OrgRole role "OWNER | ADMIN | ORGANISER | MODERATOR | MEMBER"
+        OrgRole role "OWNER | ADMIN | MODERATOR | MEMBER"
         MemberStatus status "ACTIVE | PENDING | BANNED"
-        datetime mutedUntil
+        datetime chatMutedUntil
+        boolean chatBanned
+        boolean hiddenFromList
+        datetime joinedAt
     }
     Invite {
-        string token UK
-        string orgId FK
-        OrgRole role
-        datetime expiresAt
-        int maxUses
-    }
-    Event {
         string id PK
-        string organisationId FK "new, nullable"
+        string organisationId FK
+        string token UK
+        OrgRole role
+        string email
+        int maxUses
+        int uses
+        datetime expiresAt
+        datetime revokedAt
+        string createdById FK
     }
-```
-
-*Engagement: announcements, chat and notifications*
-
-```mermaid
-erDiagram
-    Organisation ||--o{ Announcement : posts
-    Organisation ||--o{ Message : "chat"
-    User ||--o{ Notification : receives
-    User ||--o{ Message : writes
-
     Announcement {
         string id PK
-        string orgId FK
+        string organisationId FK
         string authorId FK
         string title
+        string body
         boolean pinned
     }
     Message {
         string id PK
-        string orgId FK
+        string organisationId FK
         string authorId FK
         string body
-        datetime deletedAt
+        datetime deletedAt "soft delete"
+        string deletedById
+    }
+    ChatRead {
+        string organisationId FK
+        string userId FK
+        datetime lastReadAt
     }
     Notification {
         string id PK
         string userId FK
+        string organisationId FK
         NotifType type
-        json payload
+        string title
+        string body
+        string href
         datetime readAt
     }
-```
-
-*Moderation: reports and audit log*
-
-```mermaid
-erDiagram
-    User ||--o{ Report : files
-    Organisation ||--o{ AuditLog : records
-
     Report {
         string id PK
+        string organisationId FK
         string reporterId FK
-        ReportTarget targetType "ORG | MESSAGE | ANNOUNCEMENT | USER"
+        ReportTarget targetType "MESSAGE | ANNOUNCEMENT | ORGANISATION | USER"
+        string targetId
+        string reason
+        string details
         ReportStatus status "OPEN | RESOLVED | DISMISSED"
+        string resolvedById
+        string resolution
     }
     AuditLog {
         string id PK
+        string organisationId FK
         string actorId FK
-        string orgId FK
         string action
-        json metadata
+        string targetType
+        string targetId
+        json meta
+    }
+    Event {
+        string id PK
+        string organisationId FK "new, nullable, SetNull"
+    }
+    Drive {
+        string id PK
+        string eventId FK,UK
+        DriveKind kind "BLOOD | FOOD | CLOTHES | OTHER"
+        string goalLabel
+        int goalAmount
+        int collectedAmount
+    }
+    Attendance {
+        string id PK
+        string registrationId FK,UK
+        boolean attended
+        int minutes
+        string recordedById FK
     }
 ```
 
-Also planned: `ChatRead (orgId, userId, lastReadAt)` for unread counts.
-
 **Integrity and design rules**
 - `Registration` has a unique pair `(userId, eventId)`, so nobody registers twice; deleting a user or event cascades. Cancelling deletes the row.
-- Planned: `OrganisationMember` is unique on `(orgId, userId)`; the last Owner cannot be demoted or removed; banned and pending members never count as members; message deletion is a soft delete so moderation history is kept; read notifications are deleted after 60 days.
-- **Migrations** are committed folders applied with `prisma migrate deploy` on each production deploy. Two are live. The `event` migration was rewritten to be safe on tables that already contain rows. All organisation changes will be additive, so existing events and users are untouched.
+- `OrganisationMember` is unique on `(organisationId, userId)`; the last Owner cannot be demoted or removed; banned and pending members never count as members; message deletion is a soft delete so moderation history is kept; read notifications are deleted after 60 days (when the owner opens `/notifications`); a person can report a given target only once.
+- **Migrations** are committed folders applied with `prisma migrate deploy` on each production deploy. Two are live; the three organisation migrations are not yet applied to production. The `event` migration was rewritten to be safe on tables that already contain rows. The `safety` migration was written by hand and must be checked with `prisma migrate dev` on a dev Neon branch. All organisation changes are additive, so existing events and users are untouched.
 - **Seed data:** one admin, one demo organiser and 8 demo events covering blood donation, food and clothes drives, a river clean-up, tutoring, animal care, tree planting and a senior health check-up. The seed is idempotent, never changes an existing account's password, and every demo description is marked "(Demo listing)".
-- **Privacy by design (planned):** the member list can be hidden; joining shows what organisation admins can see; account deletion removes memberships and registrations and anonymises messages; data export as JSON.
+- **Privacy by design (built):** the member list can be hidden; joining shows what organisation admins can see; account deletion removes memberships and registrations and anonymises messages; data export as JSON.
 
 ---
 
@@ -538,7 +592,7 @@ Also planned: `ChatRead (orgId, userId, lastReadAt)` for unread counts.
 |---|---|---|---|
 | Auth and profile | `src/features/auth`, `src/lib/auth*.ts`, `src/app/me/profile` | Built | Sign-up and login, Auth.js config, JWT with role; edit name and change password |
 | Session helpers | `src/lib/session.ts` | Built | `getCurrentUser()`, `requireRole()`, `requireApprovedOrganiser()` |
-| Route protection | `src/middleware.ts` | Built | Redirects by role for `/admin`, `/organiser`, `/me` |
+| Route protection | `src/middleware.ts` | Built | Redirects by role for `/admin`, `/organiser`; login required for `/me`, `/feed`, `/notifications`, `/orgs/new` |
 | Admin | `src/features/admin`, `src/app/admin` | Built | Stats, organiser approval, event removal, user search |
 | Discovery | `src/features/discovery`, `src/app/events` | Built | Search, filters, sort, ranking, pagination, event page, calendar download |
 | Events and organiser area | `src/features/events`, `src/app/organiser` | Built | Event CRUD, status, duplicate, dashboard, roster, CSV export (formula-injection safe) |
@@ -546,20 +600,21 @@ Also planned: `ChatRead (orgId, userId, lastReadAt)` for unread counts.
 | Map | `src/features/map` | Built | Events map with popups; click-to-pin picker (Leaflet, browser only) |
 | Design system and landing | `src/components`, `src/app/globals.css` | Built | Theme, navbar with mobile and user menus, logo, 404, error and loading pages, landing page |
 | SEO | `src/app/robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, `src/lib/site.ts` | Built | Metadata, sitemap, robots, share image, structured data |
-| Organisation permissions | `src/lib/org-permissions.ts` | Planned | `requireOrgMember`, `requireOrgRole`, role ladder, table-driven tests |
-| Organisations | `src/features/organisations`, `src/app/orgs`, `src/app/invite` | Planned | Create, profile, directory, join and requests, invites, member management, settings |
-| Announcements and feed | `src/features/announcements` | Planned | Post, pin, edit, delete; member feed |
-| Notifications | `src/features/notifications` | Planned | Fan-out helper, bell, notification list |
-| Chat | `src/features/chat` | Planned | Contract, actions, polling UI, moderation, rate limits, unread counts |
-| Platform moderation | `src/features/admin` (extended) | Planned | Verify and suspend organisations, reports queue, audit log |
+| Organisation permissions | `src/features/organisations/permissions.ts`, `src/lib/org-session.ts` | Built | Role ladder, `can`, decision helpers, `requireOrgMember`, `requireOrgRole`, `requireOrgAction`, `requireOrgBySlug`, `requireEventOrgAdmin`; table-driven tests |
+| Organisations | `src/features/organisations`, `src/app/orgs`, `src/app/invite` | Built | Create, profile, directory, join and requests, invites, member management, settings, transfer, archive |
+| Announcements and feed | `src/features/announcements`, `src/features/feed` | Built | Post, pin, edit, delete; member feed |
+| Notifications and email | `src/features/notifications` | Built | Fan-out helper, bell, notification list, Resend sender (logs only without `RESEND_API_KEY`) |
+| Chat | `src/features/chat` | Built | Contract, actions, polling UI, moderation, rate limits, unread counts |
+| Platform moderation | `src/features/admin`, `src/features/reports`, `src/features/audit`, `src/features/privacy` | Built | Verify, reject and suspend organisations, reports queue, audit log, account deletion and export |
+| Welfare extras | `src/features/drives`, `src/features/hours`, `src/features/analytics` | Built | Drive goals, attendance and hours with CSV export, organisation analytics |
 
 **Route inventory**
 
-| Built | Planned |
+| MVP routes | Organisation routes (built) |
 |---|---|
-| `/`, `/events`, `/events/[id]`, `/events/[id]/ics`, `/login`, `/signup`, `/me`, `/me/profile`, `/organiser`, `/organiser/new`, `/organiser/[id]/edit`, `/organiser/[id]/registrations`, `/admin`, `/robots.txt`, `/sitemap.xml`, `/opengraph-image` | `/orgs`, `/orgs/new`, `/orgs/[slug]`, `/orgs/[slug]/chat`, `/orgs/[slug]/manage/{members,requests,settings}`, `/invite/[token]`, `/me/organisations`, `/feed`, `/notifications` |
+| `/`, `/events`, `/events/[id]`, `/events/[id]/ics`, `/login`, `/signup`, `/me`, `/me/profile`, `/organiser`, `/organiser/new`, `/organiser/[id]/edit`, `/organiser/[id]/registrations`, `/admin`, `/robots.txt`, `/sitemap.xml`, `/opengraph-image` | `/orgs`, `/orgs/new`, `/orgs/[slug]`, `/orgs/[slug]/{announcements,chat,drives,hours,analytics,audit}`, `/orgs/[slug]/hours/export`, `/orgs/[slug]/manage/{events,members,requests,settings}`, `/invite/[token]`, `/me/organisations`, `/me/privacy`, `/feed`, `/notifications`, `/privacy`, `/admin/reports`, `/admin/audit`, `/api/me/export` |
 
-**Contracts.** Each area exports fixed signatures (for example `getEvents(filters)`, `rankEvents(events, user)`, `<RegisterButton eventId />`, and in future `requireOrgRole`) so modules plug together and owners can change internals without breaking others. The ownership table is in `CLAUDE.md` and `.github/CODEOWNERS`.
+**Contracts.** Each area exports fixed signatures (for example `getEvents(filters)`, `rankEvents(events, user)`, `<RegisterButton eventId />`, and in future `requireOrgRole`, `requireOrgAction`) so modules plug together and owners can change internals without breaking others. The ownership table is in `CLAUDE.md` and `.github/CODEOWNERS`.
 
 ---
 
@@ -576,11 +631,12 @@ Also planned: `ChatRead (orgId, userId, lastReadAt)` for unread counts.
 | Testing | Vitest (unit), scripted end-to-end checks, Playwright (screenshots) | See section 9 |
 | Hosting | Vercel, automatic deploys from `main`, a preview per PR | Zero-ops deployment |
 | CI | GitHub Actions: prisma validate, lint, typecheck, unit tests, build | Blocks a merge on failure |
-| Planned | Resend (email), a managed real-time service (Pusher or Ably) only if polling proves too slow | Both optional and isolated behind small contracts |
+| Email | Resend over `fetch` (no SDK), optional via `RESEND_API_KEY` and `EMAIL_FROM` | Isolated behind a small sender contract; logs only when unset |
+| Planned | A managed real-time service (Pusher or Ably) only if polling proves too slow | Optional and isolated behind the chat contract |
 
 **Engineering process.** Branch per task, pull requests into `main` only with squash merge, branch protection (a review, code-owner review and the required CI check), CODEOWNERS per area, a pull request template with a checklist, written code reviews of teammates' PRs, GitHub issues, milestones and a project board. The repository is public under the MIT License. Part of the code was written with AI assistance (documented in `CLAUDE.md`); every change goes through the same review, tests and CI as hand-written code.
 
-**Codebase size (19 November 2026):** 98 source files and about 5,100 lines of TypeScript and TSX in `src`, 2 database migrations, 18 unit tests.
+**Codebase size:** at 19 November 2026 (MVP): 98 source files, about 5,100 lines of TypeScript and TSX in `src`, 2 migrations, 18 unit tests. After the organisations work: 5 migrations and 519 unit tests in 25 files (file and line counts not re-measured).
 
 ---
 
@@ -599,7 +655,9 @@ The prototype is **live** at https://goodloop-pi.vercel.app, connected to the pr
 | Platform | Responsive layout with mobile menu, accessible navigation, 404, error and loading pages, SEO metadata, sitemap and a share image (9 to 11) |
 | Data | 8 seeded demo events, two migrations applied, rotated demo-account passwords |
 
-**Not built yet:** everything in the Planned rows of sections 2, 5 and 6 (organisations, membership, announcements, notifications, chat, platform moderation of organisations, drives and volunteer hours).
+**Organisations platform (implemented, not yet deployed).** Organisations with directory, profiles, join policies and invite links; member, request and settings management; announcements, feed and notifications; members-only chat with moderation; verification, reports and audit log; privacy export and deletion; drives, hours and analytics. Full route list and decisions: `docs/PLAN_ORGANISATIONS.md` section 12.
+
+**Known gaps:** no email opt-out or unsubscribe; no volunteer certificate (hours export is CSV); the organisations screens are unit-tested but not verified in a real browser and have no screenshots yet; the hand-written `safety` migration needs a `prisma migrate dev` drift check on a dev Neon branch; no database-backed permission tests; chat polling load not measured. A manual test checklist is in `docs/ORGANISATIONS_TESTING.md`.
 
 ---
 
@@ -649,8 +707,12 @@ The strongest evidence is the authorization bug found in code review of PR #58 a
 | Default passwords in the public README and live | Review | Removed and rotated (#103) |
 | Navbar ARIA reference, duplicate logo ids, heading levels | Accessibility audit | Fixed (#106, #110, #111) |
 
-### 9.5 Test plan for the organisations phase
-- **Permission matrix tests:** a table-driven test for every role by action cell in Appendix A (14 actions across 7 columns), run against a dedicated Neon test branch that tests refuse to run against production (#63, #65).
+### 9.5 Organisations testing: status and plan
+
+**Status:** 519 unit tests in 25 files pass (permission matrix, join and invite rules, status transitions, chat limits, audit entries, notification logic and email sender, privacy rules, drives, hours, analytics, feed). Database-backed and browser tests are not done; use `docs/ORGANISATIONS_TESTING.md`.
+
+**Plan:**
+- **Permission matrix tests:** a table-driven test for every role by action cell in Appendix A (15 actions across 7 subjects), run against a dedicated Neon test branch that tests refuse to run against production (#63, #65).
 - **Server Action tests:** allowed role, denied roles, logged-out users, banned and pending members, duplicate actions and the last-owner rule.
 - **Chat:** non-members cannot list or send, deleted messages never leak their body, rate limit rejects floods, pagination is stable.
 - **Load check:** measure the polling endpoint with a realistic number of concurrent members before declaring phase 3 done.
@@ -682,7 +744,7 @@ Feedback will also be used to confirm which organisation features matter most.
 | Polling load on the database and free-tier limits | Medium | Medium | Poll only while the tab is visible, indexed queries, small pages; load check before sign-off; managed real-time service as a fallback |
 | Scope growth (about 36 new tasks) | Medium | Medium | Independent, demoable phases; team sign-off recorded on #62; phases 1 and 2 are the must-have core |
 | Rebalanced team workload | Low | Medium | Initial coding areas were reassigned and built by Saransh; Samaksh owns Milestone 2 reporting, presentation deliverables, and manual UAT/QA |
-| Open role-hierarchy decision (org-level Organiser, relationship to platform organisers) | Medium | Medium | Questions posted on #62; the permission matrix is written so one more role is a small change |
+| Role-hierarchy decision (org-level Organiser, relationship to platform organisers) | Low | Low | Resolved: the extra role was not built; the platform ORGANISER role stays alongside organisations |
 | Local development and tests ran against the production database | Medium | High | **Open.** A separate Neon dev and test branch is being set up; tests will refuse to run against production |
 | A database password was pasted into chat during setup | Medium | High | **Open.** Rotate the credential; never commit `.env*` (the history was scanned and is clean) |
 | Misconfigured environment variables break production | Medium | High | Occurred twice and was fixed. `.env.example` documents them; the live site is re-checked after each change |
@@ -710,7 +772,7 @@ Measured with `curl` against the live site on 19 November 2026 from one location
 - **Bundle sizes** from the production build: 103 KB of JavaScript shared by all pages, and between 103 and 122 KB first-load JavaScript per route.
 - **Rendering:** the landing shader runs at half resolution, pauses off-screen and shows a static frame for visitors who prefer reduced motion.
 - **Ranking accuracy:** there is no machine-learning component. The "Recommended" sort is a deterministic score (how soon, how often the user registered for that cause, distance when known) with 10 unit tests and a 14-check end-to-end run; no user study has been done.
-- **Chat (planned), estimate not yet measured:** with polling every 4 seconds, 200 members chatting at once is about 50 requests per second against an indexed query on `(organisation, time)`. This will be load-checked before phase 3 is closed, and a managed real-time service is the fallback.
+- **Chat (built), estimate not yet measured:** with polling every 4 seconds, 200 members chatting at once is about 50 requests per second against an indexed query on `(organisation, time)`. This has not been load-checked yet, and a managed real-time service is the fallback.
 - **Not yet measured:** database query latency under load, Lighthouse scores and real-device performance.
 
 ---
@@ -743,6 +805,8 @@ Measured with `curl` against the live site on 19 November 2026 from one location
 
 ### 13.3 Remaining for the final evaluation
 
+**Organisations status (9 December 2026):** all phases 0 to 5 (#62 to #97) are implemented on `feat/orgs-integration`. What remains is verification and release: browser walkthrough (`docs/ORGANISATIONS_TESTING.md`), screenshots of the new pages, applying the `organisations`, `impact` and `safety` migrations (`prisma migrate deploy`; check `safety` with `migrate dev` on a dev branch first), merging, and the known gaps in section 8. The table and phase plan below are the original plan, kept for reference.
+
 **MVP follow-ups**
 
 | Item | Issue | Owner |
@@ -755,7 +819,7 @@ Measured with `curl` against the live site on 19 November 2026 from one location
 | Real-browser checks of phone layouts | new | Team |
 | Unknown event ids should return HTTP 404 | new | Anousha |
 
-**Organisations platform.** Defined in `docs/PLAN_ORGANISATIONS.md` and tracked as epic #61. Each phase can be demonstrated on its own. Sizes are S about a day, M a few days, L a week or more.
+**Organisations platform (original plan).** Defined in `docs/PLAN_ORGANISATIONS.md` and tracked as epic #61. Each phase can be demonstrated on its own. Sizes are S about a day, M a few days, L a week or more.
 
 | Phase | Deliverable | Issues | Size |
 |---|---|---|---|
@@ -861,32 +925,32 @@ All screenshots were captured from the live site with headless Chromium on 19 No
 
 ---
 
-## Appendix A: Permission matrix (planned organisations)
+## Appendix A: Permission matrix (organisations, as built)
 
-The specification for the permission tests. "Org Organiser" is the proposed extra role (section 2.4).
+The specification for the permission tests (`src/features/organisations/permissions.ts`, `permissions.test.ts`). The proposed "Org Organiser" role was not built, so its column is removed; admins and owners manage events.
 
-| Action | Visitor | Member | Moderator | Org Organiser | Org Admin | Owner | Platform admin |
-|---|---|---|---|---|---|---|---|
-| View a public, verified organisation | yes | yes | yes | yes | yes | yes | yes |
-| Join (policy Open) or request (policy Request) | log in first | n/a | n/a | n/a | n/a | n/a | n/a |
-| Read announcements | public orgs only | yes | yes | yes | yes | yes | yes |
-| Read and send chat | no | yes | yes | yes | yes | yes | read only, for moderation |
-| Report content | no | yes | yes | yes | yes | yes | yes |
-| Delete any chat message, mute, ban from chat | no | no | yes | yes | yes | yes | yes |
-| Create and manage the organisation's events and see registrations | no | no | no | yes | yes | yes | no |
-| Post, edit, pin announcements | no | no | no | no | yes | yes | no |
-| Approve join requests, manage invites | no | no | no | no | yes | yes | no |
-| Change member roles (up to Organiser) | no | no | no | no | yes | yes | no |
-| Create Org Admins | no | no | no | no | no | yes | no |
-| Edit organisation settings | no | no | no | no | yes | yes | no |
-| Transfer ownership, archive the organisation | no | no | no | no | no | yes | no |
-| Verify, reject, suspend an organisation | no | no | no | no | no | no | yes |
+| Action | Visitor | Member | Moderator | Org Admin | Owner | Platform admin |
+|---|---|---|---|---|---|---|
+| View a public, verified organisation | yes | yes | yes | yes | yes | yes |
+| Join (policy Open) or request (policy Request) | log in first | n/a | n/a | n/a | n/a | n/a |
+| Read announcements | public orgs only | yes | yes | yes | yes | yes |
+| Read and send chat | no | yes | yes | yes | yes | read only, for moderation |
+| Report content | no | yes | yes | yes | yes | yes |
+| Delete any chat message, mute, ban from chat | no | no | yes | yes | yes | yes |
+| Create and manage the organisation's events and see registrations | no | no | no | yes | yes | no |
+| Post, edit, pin announcements | no | no | no | yes | yes | no |
+| Approve join requests, manage invites | no | no | no | yes | yes | no |
+| Change member roles (up to Moderator) | no | no | no | yes | yes | no |
+| Create Org Admins | no | no | no | no | yes | no |
+| Edit organisation settings | no | no | no | yes | yes | no |
+| Transfer ownership, archive the organisation | no | no | no | no | yes | no |
+| Verify, reject, suspend an organisation | no | no | no | no | no | yes |
 
 Rules: the last Owner cannot be demoted, removed or banned; nobody changes their own role; banned and pending people never count as members; a moderator cannot act on an admin or owner.
 
-## Appendix B: Planned screens (wireframes)
+## Appendix B: Organisation screens (wireframes)
 
-These are low-fidelity sketches of how the planned screens will look, not screenshots.
+These are low-fidelity design sketches, not screenshots; real screenshots of the built pages are still to be captured.
 
 **Organisation profile (`/orgs/[slug]`)**
 ```
@@ -923,7 +987,7 @@ These are low-fidelity sketches of how the planned screens will look, not screen
 |--------------------------------------------------------------|
 | Name        Role           Joined       Actions              |
 | Asha        Owner          Jan 2026     (owner)              |
-| Rahul       Organiser      Feb 2026     [Role v] [Remove]    |
+| Rahul       Moderator      Feb 2026     [Role v] [Remove]    |
 | Priya       Member         Mar 2026     [Role v] [Ban]       |
 +--------------------------------------------------------------+
 ```
