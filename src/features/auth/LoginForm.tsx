@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +24,15 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
   const describe = (id: Field) => (errors[id] ? `${id}-error` : undefined);
 
   return (
-    <form action={action} className="space-y-5">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="space-y-5"
+    >
       <input type="hidden" name="callbackUrl" value={callbackUrl ?? ""} />
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>

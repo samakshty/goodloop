@@ -86,7 +86,7 @@ export async function getMyOrganisations(userId: string) {
 export function getInviteByToken(token: string) {
   return db.invite.findUnique({
     where: { token },
-    include: { organisation: { select: { id: true, name: true, slug: true, description: true, causes: true, status: true, visibility: true, archivedAt: true } } },
+    include: { organisation: { select: { id: true, name: true, slug: true, description: true, causes: true, logoUrl: true, status: true, visibility: true, archivedAt: true } } },
   });
 }
 

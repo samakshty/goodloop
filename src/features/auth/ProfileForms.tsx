@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "./PasswordInput";
 import { changePassword, updateProfile } from "./profile-actions";
 import type { ProfileState } from "./profile-schema";
 
@@ -43,11 +44,29 @@ export function NameForm({ name, email }: { name: string; email: string }) {
 
 export function PasswordForm() {
   const [state, action, pending] = useActionState(changePassword, undefined);
+  const pwErr = (id: "currentPassword" | "newPassword" | "confirmPassword", label: string, autoComplete: string) => {
+    const error = state?.fieldErrors?.[id];
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={id}>{label}</Label>
+        <PasswordInput
+          id={id}
+          name={id}
+          required
+          autoComplete={autoComplete}
+          aria-invalid={!!error || undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+        />
+        {error && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">{error}</p>}
+      </div>
+    );
+  };
+
   return (
     <form action={action} className="space-y-4" key={state?.success ? "done" : "form"}>
-      <Field id="currentPassword" label="Current password" type="password" required autoComplete="current-password" error={state?.fieldErrors?.currentPassword} />
-      <Field id="newPassword" label="New password" type="password" required autoComplete="new-password" error={state?.fieldErrors?.newPassword} />
-      <Field id="confirmPassword" label="Confirm new password" type="password" required autoComplete="new-password" error={state?.fieldErrors?.confirmPassword} />
+      {pwErr("currentPassword", "Current password", "current-password")}
+      {pwErr("newPassword", "New password", "new-password")}
+      {pwErr("confirmPassword", "Confirm new password", "new-password")}
       <Feedback state={state} />
       <Button type="submit" disabled={pending}>{pending ? "Updating…" : "Change password"}</Button>
     </form>

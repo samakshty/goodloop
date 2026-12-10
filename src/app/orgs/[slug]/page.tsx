@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { BadgeCheck, CalendarDays, Globe, MapPin, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TabsNav } from "@/components/ui/tabs-nav";
 import { CauseBadge, EmptyState } from "@/components/brand";
 import { CAUSE_META } from "@/features/discovery/cause";
 import { brandCause } from "@/features/organisations/cause-theme";
@@ -26,7 +27,7 @@ import { orgAccess } from "@/features/organisations/status";
 import { visibleMembers } from "@/features/privacy/rules";
 import { ReportButton } from "@/features/reports/ReportButton";
 import { parsePage } from "@/features/announcements/logic";
-import { cn } from "@/lib/utils";
+import { countActiveOwners } from "@/lib/org-session";
 
 const load = cache(getOrganisationForViewer);
 
@@ -70,6 +71,8 @@ export default async function OrgProfilePage({
   const members = org._count.members;
   const [events, drives] = tab === "events" ? await Promise.all([getUpcomingOrgEvents(org.id), getOrgDrives(org.id)]) : [[], []];
   const memberRows = tab === "about" ? await getOrgMembersForList(org.id) : [];
+  const ownerCount = activeRole === "OWNER" ? await countActiveOwners(org.id) : 0;
+  const canLeave = !(activeRole === "OWNER" && ownerCount <= 1);
   const shownMembers = visibleMembers(memberRows, { viewerId: user?.id, viewerCanSeeAll: isAdmin });
   const access = orgAccess(org.status);
   const hidden = !access.listed || !!org.archivedAt;
@@ -116,10 +119,10 @@ export default async function OrgProfilePage({
           </div>
           <div className="flex flex-col gap-3 lg:w-72 lg:pt-5">
             <div className="rounded-2xl border bg-accent/40 p-4">
-              <JoinPanel organisationId={org.id} state={state} loginHref={`/login?callbackUrl=/orgs/${org.slug}`} />
+              <JoinPanel organisationId={org.id} state={state} canLeave={canLeave} loginHref={`/login?callbackUrl=/orgs/${org.slug}`} />
               {chatOpen && user && <div className="mt-3 border-t pt-3"><ChatLink slug={org.slug} orgId={org.id} userId={user.id} /></div>}
             </div>
-            {user && <ReportButton targetType="ORGANISATION" targetId={org.id} label="Report organisation" />}
+            {user && <ReportButton targetType="ORGANISATION" targetId={org.id} label="Report organisation" align="left" />}
             {isAdmin && (
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="soft" size="sm"><Link href={`/orgs/${org.slug}/manage`}>Manage</Link></Button>
@@ -137,30 +140,23 @@ export default async function OrgProfilePage({
 
       <DonationWarning />
 
-      <nav aria-label="Organisation sections" className="-mx-1 flex gap-1 overflow-x-auto border-b px-1">
-        {TABS.map(([key, label]) => (
-          <Link
-            key={key}
-            href={key === "about" ? `/orgs/${org.slug}` : `/orgs/${org.slug}?tab=${key}`}
-            aria-current={tab === key ? "page" : undefined}
-            className={cn(
-              "-mb-px inline-flex min-h-11 items-center whitespace-nowrap rounded-t-lg border-b-2 px-4 text-sm font-semibold transition-colors",
-              tab === key ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <TabsNav
+        label="Organisation sections"
+        items={TABS.map(([key, label]) => ({
+          href: key === "about" ? `/orgs/${org.slug}` : `/orgs/${org.slug}?tab=${key}`,
+          label,
+          active: tab === key,
+        }))}
+      />
 
       {tab === "about" && (
         <section className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
           <h2 className="text-h3">Our story</h2>
           <p className="whitespace-pre-line break-words text-base leading-relaxed">{org.description}</p>
           {org.website && (
-            <a href={org.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4">
-              <Globe className="h-4 w-4" aria-hidden /> {org.website}
+            <a href={org.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-11 max-w-full items-center gap-1.5 break-all text-sm font-medium text-primary underline underline-offset-4">
+              <Globe className="h-4 w-4 shrink-0" aria-hidden /> {org.website}
             </a>
           )}
           </div>
@@ -215,7 +211,7 @@ export default async function OrgProfilePage({
           </ul>
         ))}
 
-      {tab === "announcements" && <OrgAnnouncements orgId={org.id} page={parsePage(sp.page)} />}
+      {tab === "announcements" && <OrgAnnouncements orgId={org.id} page={parsePage(sp.page)} basePath={`/orgs/${org.slug}?tab=announcements`} />}
       {tab === "chat" &&
         (chatOpen && user ? (
           <div className="card-warm p-8 text-center">

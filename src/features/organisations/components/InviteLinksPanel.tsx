@@ -5,8 +5,10 @@
 import { useState, useTransition } from "react";
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmActionButton } from "@/components/ui/confirm-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { createInvite, revokeInvite } from "../actions/invites";
 import { inviteProblem } from "../rules";
 
@@ -45,10 +47,10 @@ export function InviteLinksPanel({ organisationId, invites, origin }: { organisa
       >
         <div className="space-y-1">
           <Label htmlFor="inv-role">Role</Label>
-          <select id="inv-role" name="role" className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/20">
+          <Select id="inv-role" name="role">
             <option value="MEMBER">Member</option>
             <option value="MODERATOR">Moderator</option>
-          </select>
+          </Select>
         </div>
         <div className="space-y-1">
           <Label htmlFor="inv-max">Max uses (optional)</Label>
@@ -106,18 +108,15 @@ export function InviteLinksPanel({ organisationId, invites, origin }: { organisa
                       <Copy className="mr-1 h-4 w-4" aria-hidden /> {copied === i.id ? "Copied" : "Copy link"}
                       <span className="sr-only"> for {i.role.toLowerCase()} invite</span>
                     </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
+                    <ConfirmActionButton
+                      label="Revoke"
+                      confirmLabel="Revoke link"
                       disabled={pending}
-                      onClick={() => start(async () => {
+                      onConfirm={() => start(async () => {
                         const r = await revokeInvite({ inviteId: i.id });
                         setMsg(r.ok ? (r.message ?? "Done") : r.error);
                       })}
-                    >
-                      Revoke<span className="sr-only"> {i.role.toLowerCase()} invite</span>
-                    </Button>
+                    />
                   </div>
                 )}
               </li>

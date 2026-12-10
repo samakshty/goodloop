@@ -3,19 +3,17 @@
 // (q, cause, from, to, location, sort). Changing anything resets pagination.
 // On mobile the secondary filters live in a bottom sheet; on lg+ they sit inline.
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { CAUSES } from "@/features/events/types";
 import { causeLabel } from "./cause";
 
 const FILTER_KEYS = ["q", "cause", "from", "to", "location", "sort"] as const;
 type Key = (typeof FILTER_KEYS)[number];
-
-const selectClass =
-  "flex h-10 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm transition-shadow focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/25 focus-visible:border-ring";
 
 export function FilterBar() {
   const router = useRouter();
@@ -25,21 +23,43 @@ export function FilterBar() {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
-  // Keep the text boxes in sync when params change externally (Clear filters, back button).
   useEffect(() => {
     setQ(params.get("q") ?? "");
     setLocation(params.get("location") ?? "");
   }, [params]);
 
-  // Sheet: Escape closes, focus moves in, page scroll locks while open (mobile only matters).
+  const closeSheet = useCallback(() => {
+    setOpen(false);
+    requestAnimationFrame(() => toggleRef.current?.focus());
+  }, []);
+
+  // Sheet: Escape closes, focus moves in and stays trapped on mobile, scroll locks while open.
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(false);
-        toggleRef.current?.focus();
+        closeSheet();
+        return;
+      }
+      if (e.key === "Tab" && panelRef.current) {
+        const focusable = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener("keydown", onKey);
@@ -49,11 +69,17 @@ export function FilterBar() {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [open, closeSheet]);
 
   function update(changes: Partial<Record<Key, string>>) {
     const next = new URLSearchParams(params.toString());
-    for (const [key, value] of Object.entries(changes)) {
+    // Always preserve the latest typed q/location so onBlur and onChange never race each other.
+    const merged: Partial<Record<Key, string>> = {
+      q: q.trim(),
+      location: location.trim(),
+      ...changes,
+    };
+    for (const [key, value] of Object.entries(merged)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
@@ -63,10 +89,11 @@ export function FilterBar() {
   }
 
   const commitText = () => {
-    const changes: Partial<Record<Key, string>> = {};
-    if (q.trim() !== (params.get("q") ?? "")) changes.q = q.trim();
-    if (location.trim() !== (params.get("location") ?? "")) changes.location = location.trim();
-    if (Object.keys(changes).length) update(changes);
+    const trimmedQ = q.trim();
+    const trimmedLoc = location.trim();
+    if (trimmedQ !== (params.get("q") ?? "") || trimmedLoc !== (params.get("location") ?? "")) {
+      update({ q: trimmedQ, location: trimmedLoc });
+    }
   };
 
   const hasFilters = FILTER_KEYS.some((k) => params.get(k));
@@ -80,7 +107,7 @@ export function FilterBar() {
       onSubmit={(e) => {
         e.preventDefault();
         commitText();
-        setOpen(false);
+        if (open) closeSheet();
       }}
     >
       <div className="flex items-end gap-2">
@@ -88,14 +115,25 @@ export function FilterBar() {
           <Label htmlFor="q" className="sr-only lg:not-sr-only">
             Search
           </Label>
-          <Search className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 text-muted-foreground" aria-hidden />
-          <Input id="q" type="search" className="pl-9" placeholder="Search blood camps, clean-ups, teaching…" value={q} onChange={(e) => setQ(e.target.value)} onBlur={commitText} />
+          <Search className="pointer-events-none absolute bottom-3.5 left-3 h-4 w-4 text-muted-foreground" aria-hidden />
+          <Input
+            id="q"
+            type="search"
+            className="pl-9"
+            placeholder="Search blood camps, clean-ups, teaching…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onBlur={commitText}
+          />
         </div>
+        <Button type="submit" className="hidden h-11 lg:inline-flex">
+          Search
+        </Button>
         <Button
           ref={toggleRef}
           type="button"
           variant="outline"
-          className="lg:hidden"
+          className="h-11 lg:hidden"
           aria-expanded={open}
           aria-controls="filter-panel"
           onClick={() => setOpen(true)}
@@ -103,14 +141,17 @@ export function FilterBar() {
           <SlidersHorizontal className="h-4 w-4" aria-hidden />
           Filters
           {activeCount > 0 && (
-            <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground">{activeCount}</span>
+            <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground">
+              {activeCount}
+            </span>
           )}
         </Button>
       </div>
 
-      {open && <div aria-hidden className="fixed inset-0 z-40 bg-foreground/40 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} />}
+      {open && <div aria-hidden className="fixed inset-0 z-40 bg-foreground/40 backdrop-blur-[2px] lg:hidden" onClick={closeSheet} />}
 
       <div
+        ref={panelRef}
         id="filter-panel"
         role={open ? "dialog" : undefined}
         aria-label={open ? "Filters" : undefined}
@@ -129,29 +170,32 @@ export function FilterBar() {
             variant="ghost"
             size="icon"
             aria-label="Close filters"
-            onClick={() => {
-              setOpen(false);
-              toggleRef.current?.focus();
-            }}
+            onClick={closeSheet}
           >
             <X className="h-5 w-5" aria-hidden />
           </Button>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_1fr_1fr_auto] xl:items-end">
           <div className="space-y-1.5">
             <Label htmlFor="cause">Cause</Label>
-            <select id="cause" value={params.get("cause") ?? ""} onChange={(e) => update({ cause: e.target.value })} className={selectClass}>
+            <Select id="cause" value={params.get("cause") ?? ""} onChange={(e) => update({ cause: e.target.value })}>
               <option value="">All causes</option>
               {CAUSES.map((c) => (
                 <option key={c} value={c}>
                   {causeLabel(c)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="location">Location</Label>
-            <Input id="location" placeholder="e.g. Pune" value={location} onChange={(e) => setLocation(e.target.value)} onBlur={commitText} />
+            <Input
+              id="location"
+              placeholder="e.g. Pune"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              onBlur={commitText}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="from">From</Label>
@@ -163,25 +207,34 @@ export function FilterBar() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sort">Sort by</Label>
-            <select id="sort" value={params.get("sort") ?? "soonest"} onChange={(e) => update({ sort: e.target.value === "soonest" ? "" : e.target.value })} className={selectClass}>
+            <Select
+              id="sort"
+              value={params.get("sort") ?? "soonest"}
+              onChange={(e) => update({ sort: e.target.value === "soonest" ? "" : e.target.value })}
+            >
               <option value="soonest">Soonest first</option>
               <option value="newest">Newest listings</option>
               <option value="recommended">Recommended</option>
-            </select>
+            </Select>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={!hasFilters}
-            onClick={() => {
-              router.push("/events");
-              setOpen(false);
-            }}
-          >
-            Clear filters
-          </Button>
+          <div className="flex items-end">
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-11 w-full xl:w-auto"
+              disabled={!hasFilters && !q && !location}
+              onClick={() => {
+                setQ("");
+                setLocation("");
+                router.push("/events");
+                if (open) closeSheet();
+              }}
+            >
+              Clear filters
+            </Button>
+          </div>
         </div>
-        <Button type="button" variant="warm" className="mt-5 w-full lg:hidden" onClick={() => setOpen(false)}>
+        <Button type="submit" variant="warm" className="mt-5 w-full lg:hidden">
           Show results
         </Button>
       </div>

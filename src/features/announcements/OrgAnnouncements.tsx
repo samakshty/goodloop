@@ -25,6 +25,8 @@ export async function OrgAnnouncements({ orgId, page = 1, basePath }: { orgId: s
   }
   const { items, pages, access } = data;
   const base = basePath ?? `/orgs/${access.org.slug}/announcements`;
+  const sep = base.includes("?") ? "&" : "?";
+  const pageHref = (p: number) => `${base}${sep}page=${p}`;
 
   return (
     <div className="space-y-6">
@@ -58,7 +60,7 @@ export async function OrgAnnouncements({ orgId, page = 1, basePath }: { orgId: s
                     {a.updatedAt.getTime() - a.createdAt.getTime() > 1000 && " · edited"}
                   </p>
                   <Linkified text={a.body} />
-                  {access.user && <ReportButton targetType="ANNOUNCEMENT" targetId={a.id} />}
+                  {access.user && <ReportButton targetType="ANNOUNCEMENT" targetId={a.id} align="left" />}
                   {access.canManage && <AnnouncementControls id={a.id} title={a.title} body={a.body} pinned={a.pinned} />}
                 </CardContent>
               </Card>
@@ -68,14 +70,22 @@ export async function OrgAnnouncements({ orgId, page = 1, basePath }: { orgId: s
       )}
 
       {pages > 1 && (
-        <nav aria-label="Pagination" className="flex items-center justify-between">
-          <Button asChild variant="outline" size="sm" disabled={data.page <= 1}>
-            <Link href={`${base}?page=${Math.max(1, data.page - 1)}`} aria-disabled={data.page <= 1}>Newer</Link>
-          </Button>
+        <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
+          {data.page > 1 ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={pageHref(data.page - 1)} rel="prev">Newer</Link>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" disabled>Newer</Button>
+          )}
           <span className="text-sm text-muted-foreground">Page {data.page} of {pages}</span>
-          <Button asChild variant="outline" size="sm" disabled={data.page >= pages}>
-            <Link href={`${base}?page=${Math.min(pages, data.page + 1)}`} aria-disabled={data.page >= pages}>Older</Link>
-          </Button>
+          {data.page < pages ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={pageHref(data.page + 1)} rel="next">Older</Link>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" disabled>Older</Button>
+          )}
         </nav>
       )}
     </div>

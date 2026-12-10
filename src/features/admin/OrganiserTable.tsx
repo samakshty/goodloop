@@ -1,5 +1,10 @@
+"use client";
+
+import { EmptyState } from "@/components/brand";
 import { StatusBadge, TableWrap, tableStyles } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
+import { ConfirmActionButton } from "@/components/ui/confirm-action";
+import { AdminActionForm } from "./AdminActionForm";
 import { setOrganiserStatus } from "./actions";
 import type { getOrganisers } from "./queries";
 
@@ -7,7 +12,7 @@ type Organiser = Awaited<ReturnType<typeof getOrganisers>>[number];
 
 export function OrganiserTable({ organisers }: { organisers: Organiser[] }) {
   if (organisers.length === 0) {
-    return <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">No organiser accounts yet.</p>;
+    return <EmptyState title="No organiser accounts yet" description="Organiser sign-ups will appear here for approval." />;
   }
   return (
     <TableWrap label="Organisers">
@@ -29,16 +34,27 @@ export function OrganiserTable({ organisers }: { organisers: Organiser[] }) {
                 <StatusBadge status={o.organiserStatus} />
               </td>
               <td className={tableStyles.td}>
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-wrap justify-end gap-2">
                   {o.organiserStatus !== "APPROVED" && (
-                    <form action={setOrganiserStatus.bind(null, o.id, "APPROVED")}>
-                      <Button size="sm">Approve</Button>
-                    </form>
+                    <AdminActionForm action={async () => setOrganiserStatus(o.id, "APPROVED")}>
+                      {(pending) => (
+                        <Button type="submit" size="sm" disabled={pending}>
+                          {pending ? "Saving..." : "Approve"}
+                        </Button>
+                      )}
+                    </AdminActionForm>
                   )}
                   {o.organiserStatus !== "REJECTED" && (
-                    <form action={setOrganiserStatus.bind(null, o.id, "REJECTED")}>
-                      <Button size="sm" variant="outline">Reject</Button>
-                    </form>
+                    <AdminActionForm action={async () => setOrganiserStatus(o.id, "REJECTED")}>
+                      {(pending) => (
+                        <ConfirmActionButton
+                          label="Reject"
+                          confirmLabel="Confirm reject"
+                          variant="outline"
+                          disabled={pending}
+                        />
+                      )}
+                    </AdminActionForm>
                   )}
                 </div>
               </td>

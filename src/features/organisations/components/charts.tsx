@@ -41,12 +41,16 @@ export function GrowthChart({ data }: { data: { week: string; total: number }[] 
   const y = (v: number) => T + (1 - v / max) * (H - T - B);
   const line = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(d.total).toFixed(1)}`).join(" ");
   const area = `${line} L${x(data.length - 1).toFixed(1)} ${H - B} L${x(0).toFixed(1)} ${H - B} Z`;
-  const ticks = [0, max / 2, max];
+  const ticks = max <= 1 ? [0, 1] : [0, Math.round(max / 2), max];
   const labelIdx = [...new Set([0, Math.floor((data.length - 1) / 2), data.length - 1])];
   const first = data[0], last = data[data.length - 1];
+  const ariaLabel =
+    data.length === 1
+      ? `Member count: ${first.total} in ${first.week}`
+      : `Member growth from ${first.total} in ${first.week} to ${last.total} in ${last.week}`;
   return (
     <figure>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Member growth from ${first.total} in ${first.week} to ${last.total} in ${last.week}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={ariaLabel}>
         <defs>
           <linearGradient id="growth-fill" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="hsl(var(--primary))" stopOpacity="0.28" />

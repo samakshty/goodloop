@@ -1,6 +1,7 @@
 // /orgs/[slug]/analytics: member growth, registrations per event and attendance rate. ADMIN and above only.
 import Link from "next/link";
 import { CalendarCheck, ClipboardList, UserPlus, Users } from "lucide-react";
+import { PageHeader } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,15 +29,16 @@ export default async function Page({
   const a = await getOrgAnalytics(org.id, range);
   const rate = attendanceRate(a.attended, a.recorded);
 
+  const hasCustomRange = Boolean(raw.from || raw.to);
+
   return (
     <div className="space-y-6">
-      <div>
-        <Link href={`/orgs/${org.slug}`} className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-foreground">
-          &larr; {org.name}
-        </Link>
-        <h1 className="text-h2">Analytics</h1>
-        <p className="text-sm text-muted-foreground">How your community is growing and showing up.</p>
-      </div>
+      <PageHeader
+        eyebrow="Insights"
+        back={{ href: `/orgs/${org.slug}`, label: org.name }}
+        title="Analytics"
+        description="How your community is growing and showing up."
+      />
 
       <form className="card-soft flex flex-wrap items-end gap-3 p-4" method="get">
         <div className="space-y-1">
@@ -47,7 +49,12 @@ export default async function Page({
           <Label htmlFor="to">To</Label>
           <Input id="to" name="to" type="date" defaultValue={day(range.to)} />
         </div>
-        <Button type="submit">Apply</Button>
+        <Button type="submit" className="h-11">Apply</Button>
+        {hasCustomRange && (
+          <Button asChild variant="ghost" className="h-11">
+            <Link href={`/orgs/${org.slug}/analytics`}>Reset</Link>
+          </Button>
+        )}
       </form>
 
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

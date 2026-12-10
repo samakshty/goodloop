@@ -9,7 +9,7 @@ export default function Loading() {
         <Skeleton className="h-10 w-3/4 max-w-lg" />
         <Skeleton className="h-5 w-full max-w-xl" />
       </div>
-      <Skeleton className="h-16 rounded-2xl sm:h-20" />
+      <Skeleton className="h-16 rounded-2xl lg:h-32" />
       <Skeleton className="h-4 w-40" />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (

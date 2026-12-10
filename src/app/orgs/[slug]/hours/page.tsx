@@ -3,11 +3,10 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { Download } from "lucide-react";
 import { EmptyState } from "@/components/brand";
+import { PageHeader } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { recordAttendance } from "@/features/hours/actions";
+import { AttendanceRowForm } from "@/features/hours/AttendanceRowForm";
 import { getEventRoster, getOrgPastEvents } from "@/features/hours/queries";
-import { formatMinutes } from "@/features/hours/totals";
 import { requireOrgBySlug } from "@/lib/org-session";
 
 export const metadata = { title: "Volunteer hours" };
@@ -28,13 +27,12 @@ export default async function Page({
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href={`/orgs/${org.slug}`} className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-foreground">
-          &larr; {org.name}
-        </Link>
-        <h1 className="text-h2">Volunteer hours</h1>
-        <p className="text-sm text-muted-foreground">Mark who attended and for how long. Enter hours as 1.5 or 1:30.</p>
-      </div>
+      <PageHeader
+        eyebrow="Attendance & seva"
+        back={{ href: `/orgs/${org.slug}`, label: org.name }}
+        title="Volunteer hours"
+        description="Mark who attended and for how long. Enter hours as 1.5 or 1:30."
+      />
 
       {events.length === 0 ? (
         <EmptyState title="No events have started yet" description="Attendance can be recorded once an event begins." />
@@ -53,6 +51,13 @@ export default async function Page({
         </nav>
       )}
 
+      {events.length > 0 && !selected && (
+        <EmptyState
+          title="Choose an event above"
+          description="Select any past or ongoing event pill to view its volunteers and log hours."
+        />
+      )}
+
       {selected && (
         <section className="space-y-3" aria-label={`Attendance for ${selected.event.title}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -68,33 +73,7 @@ export default async function Page({
           ) : (
             <ul className="card-elevated divide-y overflow-hidden">
               {selected.roster.map((r) => (
-                <li key={r.registrationId} className="p-4">
-                  <form action={recordAttendance} className="flex flex-wrap items-center gap-3">
-                    <input type="hidden" name="eventId" value={selected.event.id} />
-                    <input type="hidden" name="registrationId" value={r.registrationId} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{r.name ?? "Anonymous"}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {r.recorded ? (r.attended ? `Attended, ${formatMinutes(r.minutes)}` : "Marked absent") : "Not recorded"}
-                      </p>
-                    </div>
-                    <label className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" name="attended" defaultChecked={r.recorded ? r.attended : true} className="h-5 w-5 accent-[hsl(var(--primary))]" />
-                      Attended
-                    </label>
-                    <Input
-                      name="hours"
-                      aria-label={`Hours for ${r.name ?? "volunteer"}`}
-                      defaultValue={r.minutes ? (r.minutes / 60).toString() : ""}
-                      placeholder="hours"
-                      inputMode="decimal"
-                      className="w-24"
-                    />
-                    <Button type="submit" size="sm">
-                      Save
-                    </Button>
-                  </form>
-                </li>
+                <AttendanceRowForm key={r.registrationId} eventId={selected.event.id} row={r} />
               ))}
             </ul>
           )}

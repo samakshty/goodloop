@@ -1,9 +1,12 @@
 // Announcements tab for an organisation. The org profile page (/orgs/[slug]) can embed <OrgAnnouncements /> instead.
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { PageHeader } from "@/components/dashboard";
 import { OrgAnnouncements } from "@/features/announcements/OrgAnnouncements";
 import { parsePage } from "@/features/announcements/logic";
+import { db } from "@/lib/db";
+
+export const metadata: Metadata = { title: "Announcements" };
 
 export default async function Page({
   params,
@@ -19,10 +22,11 @@ export default async function Page({
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href={`/orgs/${slug}`} className="text-sm text-muted-foreground hover:underline">&larr; {org.name}</Link>
-        <h1 className="text-2xl font-semibold">Announcements</h1>
-      </div>
+      <PageHeader
+        eyebrow="Organisation updates"
+        back={{ href: `/orgs/${slug}`, label: org.name }}
+        title="Announcements"
+      />
       <OrgAnnouncements orgId={org.id} page={parsePage(page)} />
     </div>
   );

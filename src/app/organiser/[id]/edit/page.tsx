@@ -1,8 +1,6 @@
 // OWNER: Aditya. Page to edit an existing event.
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/dashboard";
 import { updateEvent } from "@/features/events/actions";
 import { EventForm } from "@/features/events/EventForm";
 import { db } from "@/lib/db";
@@ -31,30 +29,18 @@ export default async function EditEventPage({
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Link
-        href="/organiser"
-        className="inline-flex min-h-8 items-center gap-2 text-sm text-muted-foreground hover:text-foreground hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        Back to Dashboard
-      </Link>
-
-      <Card variant="elevated">
-        <CardHeader>
-          <CardTitle as="h1" className="text-h3">Edit Opportunity</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Update the details for &ldquo;{event.title}&rdquo;.
-          </p>
-        </CardHeader>
-        <CardContent>
-          <EventForm
-            event={event}
-            organisations={organisations}
-            action={updateEvent.bind(null, event.id)}
-            submitLabel="Save Changes"
-          />
-        </CardContent>
-      </Card>
+      <PageHeader
+        eyebrow="Organiser"
+        back={{ href: "/organiser", label: "Back to Dashboard" }}
+        title="Edit Opportunity"
+        description={<>Update the details for &ldquo;{event.title}&rdquo;.</>}
+      />
+      <EventForm
+        event={event}
+        organisations={organisations}
+        action={updateEvent.bind(null, event.id)}
+        submitLabel="Save Changes"
+      />
     </div>
   );
 }

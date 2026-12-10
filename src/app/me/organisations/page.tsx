@@ -67,7 +67,7 @@ export default async function MyOrganisationsPage() {
               <ul className="space-y-2">
                 {pending.map((m) => (
                   <li key={m.organisation.id}>
-                    <Link href={`/orgs/${m.organisation.slug}`} className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent">
+                    <Link href={`/orgs/${m.organisation.slug}`} className="card-elevated hover-lift flex items-center justify-between gap-3 rounded-2xl p-4">
                       <span className="truncate font-medium">{m.organisation.name}</span>
                       <Badge variant="warning"><Clock className="mr-1 h-3.5 w-3.5" aria-hidden /> Awaiting approval</Badge>
                     </Link>

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/brand";
 import { PageHeader } from "@/components/dashboard";
 import { cancelRegistration } from "@/features/registrations/actions";
+import { CancelRegistrationForm } from "@/features/registrations/RegistrationActionForms";
 import { getMyHours } from "@/features/hours/queries";
 import { formatMinutes } from "@/features/hours/totals";
 import { getMyRegistrations } from "@/features/registrations/queries";
@@ -143,9 +144,7 @@ function Item({ r, cancellable = false }: { r: Awaited<ReturnType<typeof getMyRe
             )}
           </div>
           {cancellable && (
-            <form action={cancelRegistration.bind(null, e.id)}>
-              <Button type="submit" variant="outline" size="sm">Cancel registration</Button>
-            </form>
+            <CancelRegistrationForm action={cancelRegistration.bind(null, e.id)} />
           )}
         </CardContent>
       </Card>

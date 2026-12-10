@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PURPOSE_LABEL } from "@/features/privacy/notice";
 import { cancelRegistration, registerInterest } from "./actions";
 import { getRegistrationState } from "./queries";
+import { CancelRegistrationForm, RegisterSubmitForm } from "./RegistrationActionForms";
 
 export async function RegisterButton({ eventId }: { eventId: string }) {
   const s = await getRegistrationState(eventId);
@@ -46,9 +47,7 @@ export async function RegisterButton({ eventId }: { eventId: string }) {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-success/12 px-3 py-1.5 text-sm font-semibold text-success">
             <Check className="h-4 w-4" aria-hidden /> You&apos;re registered
           </span>
-          <form action={cancelRegistration.bind(null, eventId)}>
-            <Button type="submit" variant="outline" size="sm">Cancel registration</Button>
-          </form>
+          <CancelRegistrationForm action={cancelRegistration.bind(null, eventId)} />
         </div>
         {spots}
       </div>
@@ -81,11 +80,7 @@ export async function RegisterButton({ eventId }: { eventId: string }) {
 
   return (
     <div className="space-y-3">
-      <form action={registerInterest.bind(null, eventId)}>
-        <Button type="submit" variant="warm" size="lg" className="w-full">
-          <HeartHandshake className="h-5 w-5" aria-hidden /> Register interest
-        </Button>
-      </form>
+      <RegisterSubmitForm action={registerInterest.bind(null, eventId)} />
       <p className="text-xs text-muted-foreground" data-testid="registration-disclosure">
         {PURPOSE_LABEL.EVENT_REGISTRATION_SHARING.en} <Link href="/privacy" className="underline">Privacy</Link>
       </p>

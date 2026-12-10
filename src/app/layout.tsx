@@ -37,7 +37,14 @@ export const viewport: Viewport = { themeColor: "#b4531a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${heading.variable} ${deva.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${heading.variable} ${deva.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("goodloop-theme")==="dark")document.documentElement.classList.add("dark")}catch{}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"

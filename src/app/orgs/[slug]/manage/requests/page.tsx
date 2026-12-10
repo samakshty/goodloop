@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { EmptyState } from "@/components/brand";
 import { Card } from "@/components/ui/card";
 import { getManageContext } from "@/features/organisations/manage/context";
 import { RequestControls } from "@/features/organisations/manage/MemberControls";
@@ -11,28 +12,34 @@ export default async function RequestsPage({ params }: { params: Promise<{ slug:
 
   if (requests.length === 0) {
     return (
-      <Card className="p-8 text-center text-sm text-muted-foreground">
-        No pending join requests.
-        {org.joinPolicy !== "REQUEST" && " This organisation does not currently use request-to-join."}
-      </Card>
+      <EmptyState
+        title="No pending join requests"
+        description={
+          org.joinPolicy !== "REQUEST"
+            ? "This organisation does not currently use request-to-join. You can change that in Settings."
+            : "New requests from volunteers wanting to join will appear here."
+        }
+      />
     );
   }
 
   return (
-    <ul className="divide-y rounded-lg border bg-card">
-      {requests.map((r) => (
-        <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div>
-            <p className="font-medium">{r.user.name ?? r.user.email}</p>
-            <p className="text-xs text-muted-foreground">
-              {r.user.email} - requested {format(r.joinedAt, "dd MMM yyyy, HH:mm")}
-            </p>
-          </div>
-          {!org.archivedAt && (
-            <RequestControls organisationId={org.id} memberId={r.id} name={r.user.name ?? r.user.email} />
-          )}
-        </li>
-      ))}
-    </ul>
+    <Card variant="elevated" className="overflow-hidden">
+      <ul className="divide-y">
+        {requests.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+            <div className="min-w-0">
+              <p className="font-medium">{r.user.name ?? r.user.email}</p>
+              <p className="text-xs text-muted-foreground">
+                {r.user.email} · requested {format(r.joinedAt, "dd MMM yyyy, HH:mm")}
+              </p>
+            </div>
+            {!org.archivedAt && (
+              <RequestControls organisationId={org.id} memberId={r.id} name={r.user.name ?? r.user.email} />
+            )}
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

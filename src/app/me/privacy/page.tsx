@@ -53,14 +53,14 @@ export default async function Page() {
           {OPTIONAL_PURPOSES.map((purpose) => {
             const on = hasValidConsent(consents, purpose);
             return (
-              <form key={purpose} action={setConsent} className="flex items-center justify-between gap-3 text-sm">
+              <form key={purpose} action={setConsent} className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <input type="hidden" name="purpose" value={purpose} />
                 <input type="hidden" name="grant" value={String(!on)} />
-                <span>
+                <span className="min-w-0">
                   {PURPOSE_LABEL[purpose].en}
                   {needsReconsent(consents, purpose) && <span className="block text-xs text-muted-foreground">Our notice changed: please confirm again.</span>}
                 </span>
-                <Button size="sm" variant={on ? "outline" : "default"}>{on ? "Withdraw" : "Allow"}</Button>
+                <Button size="sm" className="self-start sm:self-auto" variant={on ? "outline" : "default"}>{on ? "Withdraw" : "Allow"}</Button>
               </form>
             );
           })}
@@ -99,7 +99,7 @@ export default async function Page() {
         </CardContent>
       </Card>
 
-      <Card variant="elevated" className="border-destructive/30">
+      <Card variant="elevated">
         <CardHeader>
           <CardTitle as="h2" className="text-lg">Nominee</CardTitle>
           <CardDescription>Choose someone who may exercise your data rights if you die or cannot act for yourself. We store these details only for that purpose; the Grievance Officer verifies the nominee before acting.</CardDescription>
@@ -114,7 +114,7 @@ export default async function Page() {
         </CardHeader>
       </Card>
 
-      <Card>
+      <Card className="border-destructive/30">
         <CardHeader>
           <CardTitle as="h2" className="text-lg">Delete my account</CardTitle>
           <CardDescription>

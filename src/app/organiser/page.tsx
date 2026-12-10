@@ -17,8 +17,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CauseBadge, causeFromText } from "@/components/brand";
 import { PageHeader, StatTile, StatusBadge } from "@/components/dashboard";
+import { CauseBadge } from "@/features/discovery/cause";
 import { DeleteEventButton } from "@/features/events/DeleteEventButton";
 import { DuplicateEventButton } from "@/features/events/DuplicateEventButton";
 import { EventStatusButton } from "@/features/events/EventStatusButton";
@@ -70,7 +70,7 @@ export default async function OrganiserPage({
             <div className="rounded-full bg-destructive/10 p-3 text-destructive">
               <XCircle className="h-8 w-8" />
             </div>
-            <h2 className="mt-4 text-xl font-bold text-foreground">
+            <h2 className="mt-4 text-h3 text-foreground">
               Application Not Approved
             </h2>
             <p className="mt-2 max-w-lg text-sm text-muted-foreground">
@@ -79,18 +79,18 @@ export default async function OrganiserPage({
               verification criteria.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <a href="mailto:admin@goodloop.test">
-                <Button variant="outline" size="sm" className="flex items-center gap-2">
-                  <Mail className="h-4 w-4" />
+              <Button asChild variant="outline" size="sm">
+                <Link href="/grievance">
+                  <Mail className="h-4 w-4" aria-hidden />
                   Contact Support
-                </Button>
-              </a>
-              <Link href="/events">
-                <Button variant="ghost" size="sm" className="flex items-center gap-2">
-                  <Compass className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/events">
+                  <Compass className="h-4 w-4" aria-hidden />
                   Browse Volunteer Opportunities
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -103,7 +103,7 @@ export default async function OrganiserPage({
             <div className="rounded-full bg-warning/15 p-3 text-warning">
               <Clock className="h-8 w-8" />
             </div>
-            <h2 className="mt-4 text-xl font-bold text-foreground">
+            <h2 className="mt-4 text-h3 text-foreground">
               Organiser Application Under Review
             </h2>
             <p className="mt-2 max-w-lg text-sm text-muted-foreground">
@@ -112,17 +112,15 @@ export default async function OrganiserPage({
                 : "Thank you for registering to organise opportunities! To ensure trust and safety for all volunteers, our community team reviews all organiser accounts. Verification typically takes 1-2 business days."}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/events">
-                <Button size="sm" className="flex items-center gap-2">
-                  <Compass className="h-4 w-4" />
+              <Button asChild size="sm">
+                <Link href="/events">
+                  <Compass className="h-4 w-4" aria-hidden />
                   Explore GoodLoop Events
-                </Button>
-              </Link>
-              <Link href="/">
-                <Button variant="outline" size="sm">
-                  Return Home
-                </Button>
-              </Link>
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/">Return Home</Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -209,9 +207,9 @@ export default async function OrganiserPage({
                     key={event.id}
                     variant="elevated"
                   >
-                    <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-                      <div className="space-y-1">
-                        <CauseBadge cause={causeFromText(event.cause)} label={event.cause} />
+                    <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-2">
+                      <div className="min-w-0 space-y-1">
+                        <CauseBadge cause={event.cause} />
                         <CardTitle className="break-words text-lg">
                           <Link
                             href={`/events/${event.id}`}
@@ -264,16 +262,14 @@ export default async function OrganiserPage({
                           eventId={event.id}
                           currentStatus={event.status}
                         />
-                        <Link href={`/organiser/${event.id}/registrations`}>
-                          <Button variant="outline" size="sm">
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/organiser/${event.id}/registrations`}>
                             Registrations ({event._count.registrations})
-                          </Button>
-                        </Link>
-                        <Link href={`/organiser/${event.id}/edit`}>
-                          <Button variant="outline" size="sm">
-                            Edit
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/organiser/${event.id}/edit`}>Edit</Link>
+                        </Button>
                         <DuplicateEventButton eventId={event.id} />
                         <DeleteEventButton eventId={event.id} />
                       </div>

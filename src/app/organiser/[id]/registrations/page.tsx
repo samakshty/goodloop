@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CauseBadge, causeFromText, EmptyState } from "@/components/brand";
+import { CauseBadge } from "@/features/discovery/cause";
+import { EmptyState } from "@/components/brand";
 import { TableWrap, tableStyles } from "@/components/dashboard";
 import { DeclineRegistrationButton } from "@/features/events/DeclineRegistrationButton";
 import { ExportCsvButton } from "@/features/events/ExportCsvButton";
@@ -37,18 +38,19 @@ export default async function EventRegistrationsPage({
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/organiser"
-        className="inline-flex min-h-8 items-center gap-2 text-sm text-muted-foreground hover:text-foreground hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        Back to Dashboard
-      </Link>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <CauseBadge cause={causeFromText(event.cause)} label={event.cause} />
-          <h1 className="mt-1 text-h2 break-words">{event.title}</h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-2">
+          <Link
+            href="/organiser"
+            className="inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Back to Dashboard
+          </Link>
+          <div className="pt-1">
+            <CauseBadge cause={event.cause} />
+          </div>
+          <h1 className="text-h2 break-words">{event.title}</h1>
           <p className="text-sm text-muted-foreground">
             Volunteer roster and registration management
           </p>
@@ -59,17 +61,15 @@ export default async function EventRegistrationsPage({
             eventTitle={event.title}
             registrations={registrations}
           />
-          <Link href={`/events/${event.id}`} target="_blank">
-            <Button variant="outline" size="sm" className="flex items-center gap-1.5">
-              <ExternalLink className="h-3.5 w-3.5" />
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/events/${event.id}`} target="_blank">
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden />
               Public View
-            </Button>
-          </Link>
-          <Link href={`/organiser/${event.id}/edit`}>
-            <Button variant="outline" size="sm">
-              Edit Event
-            </Button>
-          </Link>
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/organiser/${event.id}/edit`}>Edit Event</Link>
+          </Button>
         </div>
       </div>
 

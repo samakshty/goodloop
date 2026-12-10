@@ -1,28 +1,74 @@
+"use client";
+
+import Link from "next/link";
 import { StatusBadge, TableWrap, tableStyles } from "@/components/dashboard";
+import { EmptyState } from "@/components/brand";
 import { Button } from "@/components/ui/button";
+import { ConfirmActionButton } from "@/components/ui/confirm-action";
 import { Input } from "@/components/ui/input";
+import { AdminActionForm } from "./AdminActionForm";
 import { setOrganisationStatus } from "./org-actions";
 import type { getOrganisationsForAdmin } from "./queries";
 
 type Org = Awaited<ReturnType<typeof getOrganisationsForAdmin>>[number];
 
-function StatusForm({ org, status, label, needsReason, variant }: {
-  org: Org; status: string; label: string; needsReason?: boolean; variant?: "outline" | "destructive";
+function StatusForm({
+  org,
+  status,
+  label,
+  needsReason,
+  confirmLabel,
+  variant = "default",
+  destructive,
+}: {
+  org: Org;
+  status: string;
+  label: string;
+  needsReason?: boolean;
+  confirmLabel?: string;
+  variant?: "default" | "outline" | "destructive";
+  destructive?: boolean;
 }) {
   return (
-    <form action={setOrganisationStatus} className="flex flex-wrap items-center justify-end gap-2">
-      <input type="hidden" name="orgId" value={org.id} />
-      <input type="hidden" name="status" value={status} />
-      {needsReason && (
-        <Input name="reason" required minLength={3} maxLength={500} placeholder="Reason" aria-label={`Reason to ${label.toLowerCase()} ${org.name}`} className="h-10 w-40 max-w-full" />
+    <AdminActionForm action={setOrganisationStatus} className="flex flex-wrap items-center justify-end gap-2">
+      {(pending) => (
+        <>
+          <input type="hidden" name="orgId" value={org.id} />
+          <input type="hidden" name="status" value={status} />
+          {needsReason && (
+            <Input
+              name="reason"
+              required
+              minLength={3}
+              maxLength={500}
+              placeholder="Reason (3+ chars)"
+              aria-label={`Reason to ${label.toLowerCase()} ${org.name}`}
+              className="h-10 w-44 max-w-full"
+            />
+          )}
+          {destructive ? (
+            <ConfirmActionButton
+              label={label}
+              confirmLabel={confirmLabel ?? label}
+              variant={variant}
+              confirmVariant="destructive"
+              disabled={pending}
+            />
+          ) : (
+            <Button type="submit" size="sm" variant={variant} disabled={pending}>
+              {pending ? "Saving..." : label}
+            </Button>
+          )}
+        </>
       )}
-      <Button size="sm" variant={variant}>{label}</Button>
-    </form>
+    </AdminActionForm>
   );
 }
 
 export function OrganisationTable({ orgs }: { orgs: Org[] }) {
-  if (orgs.length === 0) return <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">No organisations yet.</p>;
+  if (orgs.length === 0) {
+    return <EmptyState title="No organisations yet" description="New organisations will appear here for verification." />;
+  }
   return (
     <TableWrap label="Organisations">
       <table className={tableStyles.table}>
@@ -38,7 +84,9 @@ export function OrganisationTable({ orgs }: { orgs: Org[] }) {
           {orgs.map((o) => (
             <tr key={o.id} className={tableStyles.tr}>
               <td className={tableStyles.td}>
-                <a href={`/orgs/${o.slug}`} className="font-medium hover:underline">{o.name}</a>
+                <Link href={`/orgs/${o.slug}`} className="font-medium text-primary hover:underline">
+                  {o.name}
+                </Link>
                 <p className="text-xs text-muted-foreground">{o._count.members} member(s)</p>
                 {o.darpanId ? (
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 text-xs">
@@ -61,10 +109,12 @@ export function OrganisationTable({ orgs }: { orgs: Org[] }) {
                   {o.status === "PENDING" && (
                     <>
                       <StatusForm org={o} status="VERIFIED" label="Verify" />
-                      <StatusForm org={o} status="REJECTED" label="Reject" needsReason variant="outline" />
+                      <StatusForm org={o} status="REJECTED" label="Reject" confirmLabel="Reject org" needsReason variant="outline" destructive />
                     </>
                   )}
-                  {o.status === "VERIFIED" && <StatusForm org={o} status="SUSPENDED" label="Suspend" needsReason variant="destructive" />}
+                  {o.status === "VERIFIED" && (
+                    <StatusForm org={o} status="SUSPENDED" label="Suspend" confirmLabel="Suspend org" needsReason variant="destructive" destructive />
+                  )}
                   {o.status === "SUSPENDED" && <StatusForm org={o} status="VERIFIED" label="Reinstate" />}
                   {o.status === "REJECTED" && <StatusForm org={o} status="VERIFIED" label="Verify" />}
                 </div>

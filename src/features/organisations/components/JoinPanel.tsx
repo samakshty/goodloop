@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Check, Clock, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmActionButton } from "@/components/ui/confirm-action";
 import { cancelRequest, joinOrganisation, leaveOrganisation, requestToJoin, type ActionResult } from "../actions/membership";
 import { JoinDisclosure } from "@/features/privacy/JoinDisclosure";
 import type { JoinButtonState } from "../rules";
@@ -56,19 +57,22 @@ export function JoinPanel({
       break;
     case "MEMBER":
       control = (
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="success" className="py-1 text-sm"><Check className="h-4 w-4" aria-hidden /> You&apos;re a member</Badge>
-          {canLeave && (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={pending}
-              onClick={() => {
-                if (window.confirm("Leave this organisation?")) run(leaveOrganisation);
-              }}
-            >
-              Leave
-            </Button>
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="success" className="py-1 text-sm"><Check className="h-4 w-4" aria-hidden /> You&apos;re a member</Badge>
+            {canLeave && (
+              <ConfirmActionButton
+                label="Leave"
+                confirmLabel="Confirm leave"
+                pendingLabel="Leaving…"
+                variant="outline"
+                disabled={pending}
+                onConfirm={() => run(leaveOrganisation)}
+              />
+            )}
+          </div>
+          {!canLeave && (
+            <p className="text-xs text-muted-foreground">You are the only owner. Transfer ownership in Manage before leaving.</p>
           )}
         </div>
       );

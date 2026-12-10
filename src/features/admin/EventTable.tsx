@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { EmptyState } from "@/components/brand";
 import { TableWrap, tableStyles } from "@/components/dashboard";
-import { Button } from "@/components/ui/button";
+import { ConfirmActionButton } from "@/components/ui/confirm-action";
+import { CauseBadge } from "@/features/discovery/cause";
+import { AdminActionForm } from "./AdminActionForm";
 import { removeEvent } from "./actions";
 import type { getAllEvents } from "./queries";
 
@@ -8,7 +13,7 @@ type AdminEvent = Awaited<ReturnType<typeof getAllEvents>>[number];
 
 export function EventTable({ events }: { events: AdminEvent[] }) {
   if (events.length === 0) {
-    return <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">No events have been listed yet.</p>;
+    return <EmptyState title="No events have been listed yet" description="Published and draft events across GoodLoop will show up here." />;
   }
   return (
     <TableWrap label="Events">
@@ -27,12 +32,21 @@ export function EventTable({ events }: { events: AdminEvent[] }) {
               <td className={tableStyles.td}>
                 <Link href={`/events/${e.id}`} className="font-medium text-primary hover:underline">{e.title}</Link>
               </td>
-              <td className={tableStyles.td}>{e.cause}</td>
+              <td className={tableStyles.td}>
+                <CauseBadge cause={e.cause} />
+              </td>
               <td className={tableStyles.td}>{e.organiser.name ?? e.organiser.email}</td>
               <td className={tableStyles.td}>
-                <form action={removeEvent.bind(null, e.id)} className="flex justify-end">
-                  <Button size="sm" variant="destructive">Remove</Button>
-                </form>
+                <AdminActionForm action={async () => removeEvent(e.id)} className="flex justify-end">
+                  {(pending) => (
+                    <ConfirmActionButton
+                      label="Remove"
+                      confirmLabel="Remove event"
+                      variant="destructive"
+                      disabled={pending}
+                    />
+                  )}
+                </AdminActionForm>
               </td>
             </tr>
           ))}

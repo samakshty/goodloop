@@ -39,6 +39,7 @@ const config: Config = {
         deva: ["var(--font-deva)", "var(--font-sans)", "sans-serif"],
       },
       borderRadius: { xl: "calc(var(--radius) + 4px)", lg: "var(--radius)", md: "calc(var(--radius) - 2px)", sm: "calc(var(--radius) - 4px)" },
+      opacity: { "12": "0.12" },
       boxShadow: { soft: "var(--shadow-soft)", lift: "var(--shadow-lift)", glow: "var(--shadow-glow)" },
       keyframes: {
         "fade-up": { from: { opacity: "0", transform: "translateY(18px)" }, to: { opacity: "1", transform: "translateY(0)" } },

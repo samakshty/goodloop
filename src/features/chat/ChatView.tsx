@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { format, isSameDay } from "date-fns";
 import { ArrowDown, Send, Trash2, VolumeX, Ban } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmActionButton } from "@/components/ui/confirm-action";
 import { Textarea } from "@/components/ui/textarea";
 import { ReportButton } from "@/features/reports/ReportButton";
 import { cn } from "@/lib/utils";
@@ -213,24 +214,32 @@ export function ChatView(p: Props) {
             {m.deleted ? "Message removed" : m.body}
           </div>
           {!m.deleted && (
-            <div className="mt-0.5 flex gap-1 opacity-100 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100 justify-end">
+            <div className={cn("mt-0.5 flex flex-wrap items-center gap-1 opacity-100 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100", mine ? "justify-end" : "justify-start")}>
               {(mine || p.canModerate) && (
                 <IconBtn label="Delete message" onClick={() => remove(m)}><Trash2 className="h-3.5 w-3.5" /></IconBtn>
               )}
               {!mine && (
-                <ReportButton targetType="MESSAGE" targetId={m.id} />
+                <ReportButton targetType="MESSAGE" targetId={m.id} align="left" />
               )}
               {!mine && p.canModerate && (
                 <>
-                  <IconBtn label="Mute author for 1 hour" onClick={() => act(() => p.muteMember(p.orgId, m.author.id, 60), "Member muted for 1 hour.")}>
-                    <VolumeX className="h-3.5 w-3.5" />
-                  </IconBtn>
-                  <IconBtn
-                    label="Ban author from chat"
-                    onClick={() => window.confirm(`Ban ${m.author.name} from chat?`) && act(() => p.setChatBan(p.orgId, m.author.id, true), "Member banned from chat.")}
-                  >
-                    <Ban className="h-3.5 w-3.5" />
-                  </IconBtn>
+                  <ConfirmActionButton
+                    label={<VolumeX className="h-3.5 w-3.5" aria-hidden />}
+                    confirmLabel="Mute 1h"
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 px-2 text-muted-foreground hover:bg-card hover:text-foreground"
+                    onConfirm={() => act(() => p.muteMember(p.orgId, m.author.id, 60), "Member muted for 1 hour.")}
+                  />
+                  <ConfirmActionButton
+                    label={<Ban className="h-3.5 w-3.5" aria-hidden />}
+                    confirmLabel="Ban from chat"
+                    variant="ghost"
+                    confirmVariant="destructive"
+                    size="sm"
+                    className="h-9 px-2 text-muted-foreground hover:bg-card hover:text-destructive"
+                    onConfirm={() => act(() => p.setChatBan(p.orgId, m.author.id, true), "Member banned from chat.")}
+                  />
                 </>
               )}
             </div>
@@ -241,7 +250,7 @@ export function ChatView(p: Props) {
   });
 
   return (
-    <div className="card-elevated flex h-[calc(100dvh-14rem)] min-h-[360px] flex-col overflow-hidden">
+    <div className="card-elevated flex h-[calc(100dvh-16rem)] min-h-[22rem] flex-col overflow-hidden">
       <div
         ref={scroller}
         onScroll={(e) => {
@@ -346,7 +355,7 @@ function IconBtn({ label, onClick, children }: { label: string; onClick: () => v
       title={label}
       aria-label={label}
       onClick={onClick}
-      className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline focus-visible:outline-2 sm:h-8 sm:w-8"
+      className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
     </button>

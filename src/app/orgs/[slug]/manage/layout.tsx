@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/dashboard";
 import { ManageTabs } from "@/features/organisations/manage/ManageTabs";
 import { getManageContext } from "@/features/organisations/manage/context";
 import { countPendingRequests } from "@/features/organisations/manage/queries";
@@ -17,21 +17,23 @@ export default async function ManageLayout({
   const links = [
     { href: `${base}/members`, label: "Members" },
     { href: `${base}/requests`, label: "Requests", badge: pending },
+    { href: `${base}/invites`, label: "Invite links" },
     { href: `${base}/events`, label: "Events" },
     { href: `${base}/settings`, label: "Settings" },
   ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href={`/orgs/${org.slug}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-          Back to {org.name}
-        </Link>
-        <h1 className="text-h2 break-words">Manage {org.name}</h1>
-        {org.archivedAt && (
-          <p role="status" className="mt-2 rounded-2xl border bg-muted p-3 text-sm">This organisation is archived and read-only.</p>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="Organisation console"
+        back={{ href: `/orgs/${org.slug}`, label: `Back to ${org.name}` }}
+        title={`Manage ${org.name}`}
+      />
+      {org.archivedAt && (
+        <p role="status" className="rounded-2xl border bg-muted p-4 text-sm text-muted-foreground">
+          This organisation is archived and read-only.
+        </p>
+      )}
       <ManageTabs links={links} />
       {children}
     </div>

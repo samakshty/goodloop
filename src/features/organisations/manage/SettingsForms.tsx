@@ -3,10 +3,13 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { CAUSES } from "@/features/events/types";
+import { CAUSE_META } from "@/features/discovery/cause";
+import { CAUSES, type Cause } from "@/features/events/types";
 import { archiveOrganisation, transferOwnership, updateOrgSettings } from "./actions";
 
 type Org = {
@@ -20,9 +23,6 @@ type Org = {
   joinPolicy: "OPEN" | "REQUEST" | "INVITE_ONLY";
   visibility: "PUBLIC" | "PRIVATE";
 };
-
-const selectCls =
-  "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm shadow-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
 
 export function SettingsForm({ org, disabled }: { org: Org; disabled: boolean }) {
   const [pending, start] = useTransition();
@@ -83,9 +83,9 @@ export function SettingsForm({ org, disabled }: { org: Org; disabled: boolean })
           <legend className="text-sm font-medium leading-none">Causes</legend>
           <div className="flex flex-wrap gap-2 text-sm">
             {CAUSES.map((c) => (
-              <label key={c} className="flex min-h-11 items-center gap-2 rounded-lg border px-3">
-                <input type="checkbox" name="causes" value={c} className="h-4 w-4" defaultChecked={org.causes.includes(c)} />
-                {c}
+              <label key={c} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 transition-colors hover:border-primary/40">
+                <input type="checkbox" name="causes" value={c} className="h-4 w-4 accent-[hsl(var(--primary))]" defaultChecked={org.causes.includes(c)} />
+                <span>{CAUSE_META[c as Cause]?.label ?? c}</span>
               </label>
             ))}
           </div>
@@ -94,18 +94,18 @@ export function SettingsForm({ org, disabled }: { org: Org; disabled: boolean })
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="joinPolicy">Who can join</Label>
-            <select id="joinPolicy" name="joinPolicy" defaultValue={org.joinPolicy} className={selectCls}>
+            <Select id="joinPolicy" name="joinPolicy" defaultValue={org.joinPolicy}>
               <option value="OPEN">Open: anyone can join</option>
               <option value="REQUEST">Request to join</option>
               <option value="INVITE_ONLY">Invite only</option>
-            </select>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="visibility">Visibility</Label>
-            <select id="visibility" name="visibility" defaultValue={org.visibility} className={selectCls}>
+            <Select id="visibility" name="visibility" defaultValue={org.visibility}>
               <option value="PUBLIC">Public</option>
               <option value="PRIVATE">Private</option>
-            </select>
+            </Select>
           </div>
         </div>
       </fieldset>
@@ -146,60 +146,61 @@ export function DangerZone({
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-destructive/40 p-4">
-      <h2 className="font-semibold text-destructive">Owner actions</h2>
-      <div className="space-y-1.5">
-        <Label htmlFor="confirm">
-          Type <code>{slug}</code> to confirm either action below
-        </Label>
-        <Input id="confirm" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
-      </div>
-      <div className="space-y-2">
-        <h3 className="text-sm font-medium">Transfer ownership</h3>
-        {admins.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Promote a member to admin first; ownership can only go to an admin.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <select
-              aria-label="New owner"
-              className={selectCls + " max-w-xs"}
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-            >
-              {admins.map((a) => (
-                <option key={a.memberId} value={a.memberId}>
-                  {a.label}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="outline"
-              disabled={pending || confirmText !== slug}
-              onClick={() =>
-                confirm("Transfer ownership? You will become an admin.") &&
-                run(() => transferOwnership({ organisationId, memberId: target, confirm: confirmText }))
-              }
-            >
-              Transfer
-            </Button>
-          </div>
-        )}
-      </div>
-      <div className="space-y-2">
-        <h3 className="text-sm font-medium">Archive organisation</h3>
-        <p className="text-sm text-muted-foreground">Hides it and makes it read-only. It is not deleted.</p>
-        <Button
-          variant="destructive"
-          disabled={pending || confirmText !== slug}
-          onClick={() =>
-            confirm("Archive this organisation?") &&
-            run(() => archiveOrganisation({ organisationId, confirm: confirmText }))
-          }
-        >
-          Archive
-        </Button>
-      </div>
-      <div role="alert">{error && <p className="text-sm text-destructive">{error}</p>}</div>
-    </div>
+    <Card className="border-destructive/40">
+      <CardHeader className="pb-3">
+        <CardTitle as="h2" className="text-lg text-destructive">Owner actions</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div className="space-y-1.5">
+          <Label htmlFor="confirm">
+            Type <code>{slug}</code> to unlock either action below
+          </Label>
+          <Input id="confirm" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
+        </div>
+        <div className="space-y-2 border-t pt-4">
+          <h3 className="text-sm font-semibold">Transfer ownership</h3>
+          {admins.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Promote a member to admin first; ownership can only go to an admin.</p>
+          ) : (
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="min-w-[14rem] flex-1 space-y-1.5">
+                <Label htmlFor="new-owner">New owner</Label>
+                <Select
+                  id="new-owner"
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                >
+                  {admins.map((a) => (
+                    <option key={a.memberId} value={a.memberId}>
+                      {a.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <Button
+                variant="outline"
+                className="h-11"
+                disabled={pending || confirmText !== slug}
+                onClick={() => run(() => transferOwnership({ organisationId, memberId: target, confirm: confirmText }))}
+              >
+                {pending ? "Transferring..." : "Transfer ownership"}
+              </Button>
+            </div>
+          )}
+        </div>
+        <div className="space-y-2 border-t pt-4">
+          <h3 className="text-sm font-semibold">Archive organisation</h3>
+          <p className="text-sm text-muted-foreground">Hides the organisation and makes it read-only. Data is preserved.</p>
+          <Button
+            variant="destructive"
+            disabled={pending || confirmText !== slug}
+            onClick={() => run(() => archiveOrganisation({ organisationId, confirm: confirmText }))}
+          >
+            {pending ? "Archiving..." : "Archive organisation"}
+          </Button>
+        </div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      </CardContent>
+    </Card>
   );
 }

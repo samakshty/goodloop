@@ -1,12 +1,15 @@
 // OWNER: Saransh. Organisation audit log (#90): the org's OWNERs and platform admins only.
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/session";
-import { getOrgMembership } from "@/lib/org-session";
+import { PageHeader } from "@/components/dashboard";
+import { AuditTable } from "@/features/audit/AuditTable";
 import { canViewAuditLog } from "@/features/audit/entry";
 import { getAuditLog } from "@/features/audit/queries";
-import { AuditTable } from "@/features/audit/AuditTable";
+import { db } from "@/lib/db";
+import { getOrgMembership } from "@/lib/org-session";
+import { getCurrentUser } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Audit log" };
 
 export default async function OrgAuditPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -18,9 +21,13 @@ export default async function OrgAuditPage({ params }: { params: Promise<{ slug:
   if (!canViewAuditLog({ platformRole: user.role, orgRole: membership?.role, scope: "ORG" })) redirect("/");
   const rows = await getAuditLog({ organisationId: org.id });
   return (
-    <div className="space-y-4">
-      <Link href={`/orgs/${slug}`} className="text-sm text-muted-foreground hover:underline">&larr; {org.name}</Link>
-      <h1 className="text-2xl font-semibold">Audit log</h1>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Governance"
+        back={{ href: `/orgs/${slug}`, label: org.name }}
+        title="Audit log"
+        description="Recent moderation, membership, and configuration actions."
+      />
       <AuditTable rows={rows} />
     </div>
   );

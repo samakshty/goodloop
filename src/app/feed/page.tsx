@@ -62,14 +62,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
               </ul>
             </section>
           ))}
-          <nav aria-label="Pagination" className="flex items-center justify-between">
-            {feed.page > 1 ? (
-              <Button asChild variant="outline" size="sm"><Link href={`/feed?page=${feed.page - 1}`}>Newer</Link></Button>
-            ) : <span />}
-            {feed.hasMore && (
-              <Button asChild variant="outline" size="sm"><Link href={`/feed?page=${feed.page + 1}`}>Older</Link></Button>
-            )}
-          </nav>
+          {(feed.page > 1 || feed.hasMore) && (
+            <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
+              {feed.page > 1 ? (
+                <Button asChild variant="outline" size="sm"><Link href={`/feed?page=${feed.page - 1}`} rel="prev">Newer</Link></Button>
+              ) : <span />}
+              <span className="text-sm text-muted-foreground">Page {feed.page}</span>
+              {feed.hasMore ? (
+                <Button asChild variant="outline" size="sm"><Link href={`/feed?page=${feed.page + 1}`} rel="next">Older</Link></Button>
+              ) : <span />}
+            </nav>
+          )}
         </div>
       )}
     </div>

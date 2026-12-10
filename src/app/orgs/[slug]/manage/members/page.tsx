@@ -1,13 +1,21 @@
+import Link from "next/link";
 import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/brand";
+import { StatusBadge, TableWrap, tableStyles } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import { getManageContext } from "@/features/organisations/manage/context";
 import { MemberControls } from "@/features/organisations/manage/MemberControls";
 import { listMembers } from "@/features/organisations/manage/queries";
 import { memberControls } from "@/features/organisations/manage/rules";
 import { countActiveOwners } from "@/lib/org-session";
+
+const ROLE_LABEL: Record<string, string> = {
+  OWNER: "Owner",
+  ADMIN: "Admin",
+  MODERATOR: "Moderator",
+  MEMBER: "Member",
+};
 
 export default async function MembersPage({
   params,
@@ -23,26 +31,41 @@ export default async function MembersPage({
 
   return (
     <section className="space-y-4">
-      <form className="flex gap-2" role="search">
-        <Input name="q" defaultValue={q ?? ""} placeholder="Search by name or email" aria-label="Search members" />
-        <Button type="submit" variant="outline">Search</Button>
+      <form className="flex flex-wrap gap-2" role="search">
+        <Input name="q" defaultValue={q ?? ""} placeholder="Search by name or email" aria-label="Search members" className="max-w-sm flex-1" />
+        <Button type="submit" variant="outline" className="h-11">Search</Button>
+        {q && (
+          <Button asChild variant="ghost" className="h-11">
+            <Link href={`/orgs/${org.slug}/manage/members`}>Clear</Link>
+          </Button>
+        )}
       </form>
 
       {members.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-muted-foreground">No members found.</Card>
+        <EmptyState
+          title="No members match that search"
+          description={q ? "Try a different name or email, or clear the search filter." : "Members who join this organisation will appear here."}
+          action={
+            q ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/orgs/${org.slug}/manage/members`}>Clear search</Link>
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
-        <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-muted/50 text-muted-foreground">
+        <TableWrap label="Organisation members">
+          <table className={tableStyles.table}>
+            <thead className={tableStyles.thead}>
               <tr>
-                <th className="p-3">Member</th>
-                <th className="p-3">Role</th>
-                <th className="p-3">Status</th>
-                <th className="p-3">Joined</th>
-                <th className="p-3 text-right">Actions</th>
+                <th scope="col" className={tableStyles.th}>Member</th>
+                <th scope="col" className={tableStyles.th}>Role</th>
+                <th scope="col" className={tableStyles.th}>Status</th>
+                <th scope="col" className={tableStyles.th}>Joined</th>
+                <th scope="col" className={`${tableStyles.th} text-right`}>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {members.map((m) => {
                 const name = m.user.name ?? m.user.email;
                 const c = org.archivedAt
@@ -56,17 +79,17 @@ export default async function MembersPage({
                       ownerCount,
                     });
                 return (
-                  <tr key={m.id}>
-                    <td className="p-3">
+                  <tr key={m.id} className={tableStyles.tr}>
+                    <td className={tableStyles.td}>
                       <div className="font-medium">{name}</div>
                       <div className="text-xs text-muted-foreground">{m.user.email}</div>
                     </td>
-                    <td className="p-3">{m.role}</td>
-                    <td className="p-3">
-                      <Badge variant={m.status === "BANNED" ? "destructive" : "secondary"}>{m.status}</Badge>
+                    <td className={tableStyles.td}>{ROLE_LABEL[m.role] ?? m.role}</td>
+                    <td className={tableStyles.td}>
+                      <StatusBadge status={m.status} />
                     </td>
-                    <td className="p-3 text-muted-foreground">{format(m.joinedAt, "dd MMM yyyy")}</td>
-                    <td className="p-3">
+                    <td className={`${tableStyles.td} whitespace-nowrap text-muted-foreground`}>{format(m.joinedAt, "dd MMM yyyy")}</td>
+                    <td className={tableStyles.td}>
                       <MemberControls
                         organisationId={org.id}
                         memberId={m.id}
@@ -81,7 +104,7 @@ export default async function MembersPage({
               })}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
     </section>
   );

@@ -1,22 +1,28 @@
 "use client";
 
-// OWNER: Aditya. Client button with delete confirmation prompt.
-import { Button } from "@/components/ui/button";
+// OWNER: Aditya. Client button with two-step inline delete confirmation.
+import { useFormStatus } from "react-dom";
+import { ConfirmActionButton } from "@/components/ui/confirm-action";
 import { deleteEvent } from "./actions";
+
+function DeleteConfirmInner() {
+  const { pending } = useFormStatus();
+  return (
+    <ConfirmActionButton
+      label="Delete"
+      confirmLabel="Confirm delete"
+      pendingLabel="Deleting..."
+      variant="destructive"
+      confirmVariant="destructive"
+      disabled={pending}
+    />
+  );
+}
 
 export function DeleteEventButton({ eventId }: { eventId: string }) {
   return (
-    <form
-      action={deleteEvent.bind(null, eventId)}
-      onSubmit={(e) => {
-        if (!confirm("Are you sure you want to delete this event? This will also remove all registrations.")) {
-          e.preventDefault();
-        }
-      }}
-    >
-      <Button variant="destructive" size="sm" type="submit">
-        Delete
-      </Button>
+    <form action={deleteEvent.bind(null, eventId)}>
+      <DeleteConfirmInner />
     </form>
   );
 }

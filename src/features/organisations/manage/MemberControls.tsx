@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { ConfirmActionButton } from "@/components/ui/confirm-action";
+import { Select } from "@/components/ui/select";
 import {
   approveRequest,
   banMember,
@@ -12,11 +14,17 @@ import {
 } from "./actions";
 import type { ManageResult } from "./schema";
 
+const ROLE_LABEL: Record<string, string> = {
+  OWNER: "Owner",
+  ADMIN: "Admin",
+  MODERATOR: "Moderator",
+  MEMBER: "Member",
+};
+
 function useRun() {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const run = (fn: () => Promise<ManageResult>, confirmText?: string) => {
-    if (confirmText && !confirm(confirmText)) return;
+  const run = (fn: () => Promise<ManageResult>) => {
     setError(null);
     start(async () => {
       const r = await fn();
@@ -53,50 +61,42 @@ export function MemberControls({
     <div className="flex flex-col items-end gap-1">
       <div className="flex flex-wrap items-center justify-end gap-2">
         {roles.length > 0 && status === "ACTIVE" && (
-          <select
+          <Select
             aria-label={`Role for ${name}`}
-            className="h-10 rounded-lg border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+            className="h-10 w-auto min-w-[7.5rem]"
             value={role}
             disabled={pending}
-            onChange={(e) =>
-              run(
-                () => changeMemberRole({ ...ref, role: e.target.value }),
-                e.target.value === "ADMIN" ? `Make ${name} an admin?` : undefined,
-              )
-            }
+            onChange={(e) => run(() => changeMemberRole({ ...ref, role: e.target.value }))}
           >
-            {!roles.includes(role as never) && <option value={role}>{role}</option>}
+            {!roles.includes(role as never) && <option value={role}>{ROLE_LABEL[role] ?? role}</option>}
             {roles.map((r) => (
               <option key={r} value={r}>
-                {r}
+                {ROLE_LABEL[r] ?? r}
               </option>
             ))}
-          </select>
+          </Select>
         )}
         {canUnban && (
           <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => unbanMember(ref))}>
-            Unban
+            {pending ? "Updating..." : "Unban"}
           </Button>
         )}
         {canBan && (
-          <Button
-            size="sm"
-            variant="outline"
+          <ConfirmActionButton
+            label="Ban"
+            confirmLabel={`Ban ${name}`}
             disabled={pending}
-            onClick={() => run(() => banMember(ref), `Ban ${name}? They will lose access and can't rejoin.`)}
-          >
-            Ban
-          </Button>
+            onConfirm={() => run(() => banMember(ref))}
+          />
         )}
         {canRemove && (
-          <Button
-            size="sm"
+          <ConfirmActionButton
+            label="Remove"
+            confirmLabel="Remove"
             variant="destructive"
             disabled={pending}
-            onClick={() => run(() => removeMember(ref), `Remove ${name} from the organisation?`)}
-          >
-            Remove
-          </Button>
+            onConfirm={() => run(() => removeMember(ref))}
+          />
         )}
       </div>
       {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
@@ -117,18 +117,17 @@ export function RequestControls({
   const ref = { organisationId, memberId };
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={pending} onClick={() => run(() => approveRequest(ref))}>
-          Approve
+          {pending ? "Saving..." : "Approve"}
         </Button>
-        <Button
-          size="sm"
+        <ConfirmActionButton
+          label="Deny"
+          confirmLabel={`Deny ${name}`}
           variant="outline"
           disabled={pending}
-          onClick={() => run(() => denyRequest(ref), `Deny the request from ${name}?`)}
-        >
-          Deny
-        </Button>
+          onConfirm={() => run(() => denyRequest(ref))}
+        />
       </div>
       {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
     </div>

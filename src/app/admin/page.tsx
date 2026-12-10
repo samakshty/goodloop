@@ -1,15 +1,19 @@
 // OWNER: Saransh. FR5 admin panel: stats, approve/reject organisers, remove events, user list.
-import { requireRole } from "@/lib/session";
 import Link from "next/link";
-import { getAllEvents, getModerationCounts, getOrganisationsForAdmin, getOrganisers, getStats, getUsers } from "@/features/admin/queries";
-import { OrganisationTable } from "@/features/admin/OrganisationTable";
-import { OrganiserTable } from "@/features/admin/OrganiserTable";
-import { EventTable } from "@/features/admin/EventTable";
-import { UserTable } from "@/features/admin/UserTable";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { CalendarDays, ClipboardCheck, ScrollText, ShieldAlert, Sprout, UserCheck, Users } from "lucide-react";
 import { PageHeader, StatTile } from "@/components/dashboard";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { TabsNav } from "@/components/ui/tabs-nav";
+import { EventTable } from "@/features/admin/EventTable";
+import { OrganisationTable } from "@/features/admin/OrganisationTable";
+import { OrganiserTable } from "@/features/admin/OrganiserTable";
+import { getAllEvents, getModerationCounts, getOrganisationsForAdmin, getOrganisers, getStats, getUsers } from "@/features/admin/queries";
+import { UserTable } from "@/features/admin/UserTable";
+import { requireRole } from "@/lib/session";
+
+const SECTIONS = ["orgs", "organisers", "events", "users"] as const;
+type Section = (typeof SECTIONS)[number];
 
 export default async function AdminPage({
   searchParams,
@@ -17,8 +21,11 @@ export default async function AdminPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireRole("ADMIN");
-  const raw = (await searchParams).q;
-  const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, 100);
+  const sp = await searchParams;
+  const rawQ = sp.q;
+  const q = (Array.isArray(rawQ) ? rawQ[0] : rawQ)?.slice(0, 100);
+  const rawSection = Array.isArray(sp.section) ? sp.section[0] : sp.section;
+  const section: Section = q ? "users" : SECTIONS.includes(rawSection as Section) ? (rawSection as Section) : "orgs";
 
   const [organisers, events, stats, users, orgs, mod] = await Promise.all([
     getOrganisers(),
@@ -38,9 +45,36 @@ export default async function AdminPage({
     { label: "Registrations", value: stats.registrations, icon: <Sprout />, tone: "default" as const },
   ];
 
+  const tabs = [
+    { href: "/admin?section=orgs", label: "Organisations", badge: mod.pendingOrgs, active: section === "orgs" },
+    { href: "/admin?section=organisers", label: "Organisers", badge: pending, active: section === "organisers" },
+    { href: "/admin?section=events", label: `Events (${events.length})`, active: section === "events" },
+    { href: "/admin?section=users", label: `Users (${users.length})`, active: section === "users" },
+  ];
+
   return (
-    <div className="space-y-10">
-      <PageHeader eyebrow="Platform" title="Admin" description="Keep GoodLoop safe and welcoming." />
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="Platform"
+        title="Admin console"
+        description="Verify organisations and organisers, moderate reports, and keep GoodLoop safe."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/reports">
+                <ShieldAlert className="h-4 w-4 text-primary" aria-hidden />
+                Reports{mod.openReports > 0 ? ` (${mod.openReports})` : ""}
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/audit">
+                <ScrollText className="h-4 w-4 text-peacock" aria-hidden />
+                Audit log
+              </Link>
+            </Button>
+          </div>
+        }
+      />
 
       <section aria-label="Platform stats" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {cards.map((c) => (
@@ -48,45 +82,41 @@ export default async function AdminPage({
         ))}
       </section>
 
-      <nav aria-label="Moderation" className="flex flex-wrap gap-3 text-sm">
-        <Link href="/admin/reports" className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-card px-4 font-medium shadow-soft transition-colors hover:bg-accent">
-          <ShieldAlert className="h-4 w-4 text-primary" aria-hidden />
-          Reports{mod.openReports > 0 ? ` (${mod.openReports} open)` : ""}
-        </Link>
-        <Link href="/admin/audit" className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-card px-4 font-medium shadow-soft transition-colors hover:bg-accent">
-          <ScrollText className="h-4 w-4 text-peacock" aria-hidden />
-          Audit log
-        </Link>
-      </nav>
+      <TabsNav label="Admin sections" items={tabs} />
 
-      <section className="space-y-3">
-        <h2 className="text-h3">
-          Organisations{" "}
-          {mod.pendingOrgs > 0 && <span className="text-sm text-muted-foreground">({mod.pendingOrgs} pending)</span>}
-        </h2>
-        <OrganisationTable orgs={orgs} />
-      </section>
+      {section === "orgs" && (
+        <section aria-label="Organisations" className="space-y-3">
+          <OrganisationTable orgs={orgs} />
+        </section>
+      )}
 
-      <section className="space-y-3">
-        <h2 className="text-h3">
-          Organisers {pending > 0 && <span className="text-sm text-muted-foreground">({pending} pending)</span>}
-        </h2>
-        <OrganiserTable organisers={organisers} />
-      </section>
+      {section === "organisers" && (
+        <section aria-label="Organisers" className="space-y-3">
+          <OrganiserTable organisers={organisers} />
+        </section>
+      )}
 
-      <section className="space-y-3">
-        <h2 className="text-h3">Events</h2>
-        <EventTable events={events} />
-      </section>
+      {section === "events" && (
+        <section aria-label="Events" className="space-y-3">
+          <EventTable events={events} />
+        </section>
+      )}
 
-      <section className="space-y-3">
-        <h2 className="text-h3">Users</h2>
-        <form method="get" className="flex max-w-md gap-2" role="search">
-          <Input name="q" defaultValue={q ?? ""} placeholder="Search by name or email" aria-label="Search users" />
-          <Button type="submit" variant="outline">Search</Button>
-        </form>
-        <UserTable users={users} query={q} />
-      </section>
+      {section === "users" && (
+        <section aria-label="Users" className="space-y-4">
+          <form method="get" className="flex flex-wrap gap-2" role="search">
+            <input type="hidden" name="section" value="users" />
+            <Input name="q" defaultValue={q ?? ""} placeholder="Search by name or email" aria-label="Search users" className="max-w-md flex-1" />
+            <Button type="submit" variant="outline" className="h-11">Search</Button>
+            {q && (
+              <Button asChild variant="ghost" className="h-11">
+                <Link href="/admin?section=users">Clear</Link>
+              </Button>
+            )}
+          </form>
+          <UserTable users={users} query={q} />
+        </section>
+      )}
     </div>
   );
 }

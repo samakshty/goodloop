@@ -182,3 +182,17 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up, .animate-float, .animate-marquee, .animate-shimmer { animation: none !important; }
 }
+
+/* Keep Leaflet popups matched to light/dark card surfaces so text never loses contrast */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  border: 1px solid hsl(var(--border));
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: hsl(var(--muted-foreground)) !important;
+}
+.leaflet-container a.leaflet-popup-close-button:hover {
+  color: hsl(var(--foreground)) !important;
+}

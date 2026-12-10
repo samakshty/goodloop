@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { EmptyState, SectionHeading, PatternBackdrop } from "@/components/brand";
 import { CAUSES } from "@/features/events/types";
 import { CAUSE_META } from "@/features/discovery/cause";
@@ -52,10 +53,10 @@ export default async function OrgsPage({ searchParams }: { searchParams: Promise
 
       <form method="get" action="/orgs" role="search" className="card-elevated grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_12rem_auto]">
         <Input name="q" defaultValue={p.q} placeholder="Search by name" aria-label="Search by name" />
-        <select name="cause" defaultValue={p.cause ?? ""} aria-label="Cause" className="h-11 rounded-lg border border-input bg-card px-3 text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/20">
+        <Select name="cause" defaultValue={p.cause ?? ""} aria-label="Cause">
           <option value="">All causes</option>
           {CAUSES.map((c) => <option key={c} value={c}>{CAUSE_META[c].label}</option>)}
-        </select>
+        </Select>
         <Input name="location" defaultValue={p.location} placeholder="Location" aria-label="Location" />
         <div className="flex gap-2 sm:col-span-2 lg:col-span-1">
           <Button type="submit" className="h-11 flex-1">Search</Button>

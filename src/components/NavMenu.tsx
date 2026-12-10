@@ -7,6 +7,7 @@ import { ChevronDown, LogOut, Menu, Shield, User as UserIcon, X } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 type NavUser = { name: string | null; email: string; role: "USER" | "ORGANISER" | "ADMIN" };
@@ -89,6 +90,7 @@ export function NavMenu({
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle className="hidden md:inline-flex" />
           {bell}
           {user ? (
             <div className="relative hidden md:block" ref={userRef}>
@@ -192,6 +194,9 @@ export function NavMenu({
                   <Button className="flex-1" asChild><Link href="/signup">Sign up</Link></Button>
                 </div>
               )}
+              <div className="mt-3 flex justify-end border-t pt-3">
+                <ThemeToggle showLabel className="w-full justify-start" />
+              </div>
             </div>
           </div>
         </div>

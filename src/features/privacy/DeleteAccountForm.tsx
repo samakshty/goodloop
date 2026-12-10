@@ -10,10 +10,25 @@ export function DeleteAccountForm({ email }: { email: string }) {
   const [state, action, pending] = useActionState(deleteMyAccount, undefined);
   return (
     <form action={action} className="space-y-3">
-      <Label htmlFor="confirm">Type {email} to confirm</Label>
-      <Input id="confirm" name="confirm" autoComplete="off" required />
-      {state?.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
-      <Button type="submit" variant="destructive" disabled={pending}>{pending ? "Deleting…" : "Delete my account"}</Button>
+      <div className="space-y-2">
+        <Label htmlFor="confirm">Type {email} to confirm</Label>
+        <Input
+          id="confirm"
+          name="confirm"
+          autoComplete="off"
+          required
+          aria-invalid={!!state?.error || undefined}
+          aria-describedby={state?.error ? "delete-confirm-error" : undefined}
+        />
+        {state?.error && (
+          <p id="delete-confirm-error" role="alert" className="text-sm text-destructive">
+            {state.error}
+          </p>
+        )}
+      </div>
+      <Button type="submit" variant="destructive" disabled={pending}>
+        {pending ? "Deleting…" : "Delete my account"}
+      </Button>
     </form>
   );
 }

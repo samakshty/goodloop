@@ -72,9 +72,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       )}
 
       {pages > 1 && (
-        <nav aria-label="Pagination" className="flex items-center justify-between">
-          {page > 1 ? <Button asChild variant="outline" size="sm"><Link href={`/notifications?page=${page - 1}`}>Newer</Link></Button> : <span />}
-          {page < pages && <Button asChild variant="outline" size="sm"><Link href={`/notifications?page=${page + 1}`}>Older</Link></Button>}
+        <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
+          {page > 1 ? <Button asChild variant="outline" size="sm"><Link href={`/notifications?page=${page - 1}`} rel="prev">Newer</Link></Button> : <span />}
+          <span className="text-sm text-muted-foreground">Page {page} of {pages}</span>
+          {page < pages ? <Button asChild variant="outline" size="sm"><Link href={`/notifications?page=${page + 1}`} rel="next">Older</Link></Button> : <span />}
         </nav>
       )}
     </div>

@@ -13,6 +13,7 @@ import { signupSchema } from "./schema";
 import { PasswordInput } from "./PasswordInput";
 import { FieldError } from "./FieldError";
 import { RegistrationFields } from "@/features/organisations/components/RegistrationFields";
+import { orgSignupSchema } from "@/features/organisations/registration";
 
 type Field = "name" | "email" | "password";
 type Errors = Partial<Record<Field, string>>;
@@ -56,6 +57,7 @@ export function SignupForm({ defaultType = "USER", lang = "en" }: { defaultType?
   const ui = UI_TEXT[lang];
   const [state, action, pending] = useActionState(signupAction, undefined);
   const [errors, setErrors] = useState<Errors>({});
+  const [orgErrors, setOrgErrors] = useState<Record<string, string>>({});
   const [type, setType] = useState<AccountType>(defaultType);
 
   function validate(name: Field, value: string) {
@@ -72,6 +74,19 @@ export function SignupForm({ defaultType = "USER", lang = "en" }: { defaultType?
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
+        if (type === "ORGANISER") {
+          const parsedOrg = orgSignupSchema.safeParse(Object.fromEntries(data));
+          if (!parsedOrg.success) {
+            const nextOrgErrors: Record<string, string> = {};
+            for (const issue of parsedOrg.error.issues) {
+              const key = String(issue.path[0] ?? "");
+              if (key && !nextOrgErrors[key]) nextOrgErrors[key] = issue.message;
+            }
+            setOrgErrors(nextOrgErrors);
+            return;
+          }
+          setOrgErrors({});
+        }
         startTransition(() => action(data));
       }}
       className="space-y-5"
@@ -82,9 +97,19 @@ export function SignupForm({ defaultType = "USER", lang = "en" }: { defaultType?
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="orgName">Organisation name</Label>
-            <Input id="orgName" name="orgName" required minLength={3} maxLength={80} autoComplete="organization" />
+            <Input
+              id="orgName"
+              name="orgName"
+              required
+              minLength={3}
+              maxLength={80}
+              autoComplete="organization"
+              aria-invalid={!!orgErrors.orgName || undefined}
+              aria-describedby={orgErrors.orgName ? "orgName-error" : undefined}
+            />
+            <FieldError id="orgName" message={orgErrors.orgName} />
           </div>
-          <RegistrationFields />
+          <RegistrationFields errors={orgErrors} />
         </div>
       )}
       <div className="space-y-2">

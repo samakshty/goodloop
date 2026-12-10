@@ -72,7 +72,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
       <Card variant="elevated" className="overflow-hidden">
         <OrgBanner causes={org.causes} className="h-28" />
         <CardContent className="space-y-4 p-6 pt-0 text-center">
-          <OrgAvatar name={org.name} cause={org.causes[0]} className="-mt-10 mx-auto h-20 w-20 text-2xl shadow-lift ring-4 ring-card" />
+          <OrgAvatar name={org.name} logoUrl={org.logoUrl} cause={org.causes[0]} className="-mt-10 mx-auto h-20 w-20 text-2xl shadow-lift ring-4 ring-card" />
           <div>
             <p className="text-eyebrow">You&apos;re invited</p>
             <h1 className="text-h2 break-words">{org.name}</h1>
