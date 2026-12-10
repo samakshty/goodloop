@@ -11,7 +11,7 @@ export default function NotFound() {
           <circle cx="190" cy="60" r="7" className="fill-primary/60" />
           <circle cx="10" cy="100" r="6" className="fill-peacock" />
         </svg>
-        <LogoMark className="absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 shadow-glow motion-safe:animate-float" />
+        <LogoMark className="absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 motion-safe:animate-float" />
       </div>
       <p className="text-eyebrow mt-6">Error 404</p>
       <h1 className="mt-2 text-h1">We couldn&apos;t find that page</h1>

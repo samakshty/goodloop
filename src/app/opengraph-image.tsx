@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
@@ -6,7 +8,8 @@ export const alt = "GoodLoop: find and join local volunteering opportunities";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const logo = `data:image/png;base64,${await readFile(join(process.cwd(), "public/icons/icon-192.png"), "base64")}`;
   return new ImageResponse(
     (
       <div
@@ -22,20 +25,8 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div
-            style={{
-              width: 76,
-              height: 76,
-              borderRadius: 22,
-              background: "linear-gradient(135deg, #34d399, #047857)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 44,
-            }}
-          >
-            ♥
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logo} alt="" width={76} height={76} style={{ borderRadius: 22 }} />
           <div style={{ fontSize: 48, fontWeight: 700 }}>{SITE_NAME}</div>
         </div>
         <div style={{ fontSize: 88, fontWeight: 800, marginTop: 48, lineHeight: 1.05 }}>{SITE_TAGLINE}</div>
