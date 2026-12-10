@@ -2,6 +2,7 @@
 // Other features call notifyUser / notifyMany / notifyOrgMembers; they never write to the table directly.
 import { db } from "@/lib/db";
 import { usersWithConsent } from "@/features/privacy/consent-db";
+import { pushToUsers } from "@/features/push/send";
 import { composeEmail, EMAILABLE, sendEmails } from "./email";
 import {
   BELL_LATEST,
@@ -38,7 +39,7 @@ export async function notifyMany(userIds: readonly string[], input: Notification
   for (const part of chunk(ids, FANOUT_CHUNK)) {
     await db.notification.createMany({ data: part.map((userId) => ({ userId, ...n })) });
   }
-  await emailRecipients(ids, n);
+  await Promise.all([emailRecipients(ids, n), pushToUsers(ids, n)]);
   return ids.length;
 }
 

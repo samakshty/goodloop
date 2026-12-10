@@ -7,6 +7,7 @@ import { logAudit } from "@/lib/audit";
 import { getCurrentUser, requireRole } from "@/lib/session";
 import { getOrgMembership } from "@/lib/org-session";
 import { applyOrgStatus } from "@/features/admin/org-status";
+import { pushToUsers } from "@/features/push/send";
 import { canReport, planResolution, reportInputSchema, resolveInputSchema, type ReportTargetType } from "./rules";
 
 export type ReportState = { ok?: boolean; error?: string } | undefined;
@@ -99,6 +100,7 @@ export async function resolveReport(formData: FormData) {
   if (!parsed.success) throw new Error("Invalid input");
   const { reportId, action, note } = parsed.data;
 
+  let suspended: Awaited<ReturnType<typeof applyOrgStatus>> | undefined;
   await db.$transaction(async (tx) => {
     const report = await tx.report.findUnique({ where: { id: reportId } });
     if (!report) throw new Error("Report not found");
@@ -125,7 +127,7 @@ export async function resolveReport(formData: FormData) {
         await logAudit({ actorId: admin.id, organisationId: report.organisationId, action: "announcement.delete", targetType: "ANNOUNCEMENT", targetId: report.targetId, meta }, tx);
       }
     } else if (action === "SUSPEND_ORG") {
-      await applyOrgStatus(tx, { orgId: report.organisationId!, to: "SUSPENDED", reason: note || `Report: ${report.reason}`, actorId: admin.id });
+      suspended = await applyOrgStatus(tx, { orgId: report.organisationId!, to: "SUSPENDED", reason: note || `Report: ${report.reason}`, actorId: admin.id });
     } else if (action === "BAN_USER") {
       await tx.user.update({ where: { id: subjectUser!.id }, data: { bannedAt: new Date() } });
       await logAudit({ actorId: admin.id, organisationId: report.organisationId, action: "user.ban", targetType: "USER", targetId: subjectUser!.id, meta }, tx);
@@ -141,6 +143,7 @@ export async function resolveReport(formData: FormData) {
       tx,
     );
   });
+  if (suspended) await pushToUsers(suspended.userIds, suspended.notice);
   revalidatePath("/admin/reports");
   revalidatePath("/admin");
 }

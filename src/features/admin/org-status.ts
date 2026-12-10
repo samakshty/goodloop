@@ -44,16 +44,12 @@ export async function applyOrgStatus(
     select: { userId: true },
   });
   const verb = { VERIFIED: "is now verified", REJECTED: "was rejected", SUSPENDED: "was suspended" }[args.to];
+  const notice = { title: `${org.name} ${verb}`, body: reason, href: `/orgs/${org.slug}` };
   if (owners.length > 0) {
     await tx.notification.createMany({
-      data: owners.map((o) => ({
-        userId: o.userId,
-        organisationId: org.id,
-        type: NOTIF[args.to],
-        title: `${org.name} ${verb}`,
-        body: reason,
-        href: `/orgs/${org.slug}`,
-      })),
+      data: owners.map((o) => ({ userId: o.userId, organisationId: org.id, type: NOTIF[args.to], ...notice })),
     });
   }
+  // Callers push to devices after the transaction commits.
+  return { userIds: owners.map((o) => o.userId), notice };
 }

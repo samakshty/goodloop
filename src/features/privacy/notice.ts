@@ -9,7 +9,7 @@ export const LANGS: readonly Lang[] = ["en", "hi"];
 export const parseLang = (v: unknown): Lang => (v === "hi" ? "hi" : "en");
 
 /** Purposes a person can consent to. Mirrors the ConsentPurpose enum in prisma/schema/consent.prisma. */
-export const CONSENT_PURPOSES = ["ACCOUNT", "EMAIL_NOTIFICATIONS", "MEMBER_VISIBILITY", "ORG_JOIN_SHARING", "EVENT_REGISTRATION_SHARING", "GUARDIAN"] as const;
+export const CONSENT_PURPOSES = ["ACCOUNT", "EMAIL_NOTIFICATIONS", "MEMBER_VISIBILITY", "ORG_JOIN_SHARING", "EVENT_REGISTRATION_SHARING", "GUARDIAN", "PUSH_NOTIFICATIONS"] as const;
 export type ConsentPurposeKey = (typeof CONSENT_PURPOSES)[number];
 
 /** Required to give you an account at all. Everything else is optional and never a condition of using the service. */
@@ -40,6 +40,10 @@ export const PURPOSE_LABEL: Record<ConsentPurposeKey, Text> = {
   EVENT_REGISTRATION_SHARING: {
     en: "When you register for an event, its organiser can see your name and email so they can contact you about it.",
     hi: "जब आप किसी कार्यक्रम के लिए पंजीकरण करते हैं, तो आयोजक आपके नाम और ईमेल को देख सकते हैं ताकि वे आपसे संपर्क कर सकें।",
+  },
+  PUSH_NOTIFICATIONS: {
+    en: "Optional: send notifications to this device. I can turn this off at any time.",
+    hi: "वैकल्पिक: इस डिवाइस पर सूचनाएँ भेजें। मैं इसे कभी भी बंद कर सकता/सकती हूँ।",
   },
   GUARDIAN: {
     en: "A parent or legal guardian has consented to this person using GoodLoop.",

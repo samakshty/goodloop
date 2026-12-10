@@ -23,6 +23,7 @@ export const USER_REFERENCES: Record<string, UserRefHandling> = {
   "ConsentRecord.user": "cascade", // consent history goes with the account (retention exception: none; see DPDP doc)
   "Grievance.user": "setnull", // the complaint record is kept for its retention period, unlinked from the account
   "Nominee.user": "cascade",
+  "PushSubscription.user": "cascade",
 };
 
 /** Shown before deletion and in the Privacy Notice (s.12 erasure, s.8(7)): what is NOT erased and why. */
@@ -74,6 +75,7 @@ export type ExportInput = {
   messages: { createdAt: Date; body: string; deletedAt: Date | null; organisation: { name: string } }[];
   reports: { createdAt: Date; targetType: string; reason: string; details: string; status: string }[];
   notifications: { createdAt: Date; title: string; body: string }[];
+  pushDevices?: { createdAt: Date; endpoint: string }[];
 };
 
 /** Shapes the JSON download. Picks fields explicitly so passwordHash and tokens can never leak. */
@@ -93,7 +95,7 @@ export function buildDataExport(d: ExportInput, now = new Date()) {
         notifications: d.notifications.length,
         grievances: (d.grievances ?? []).length,
       },
-      processors: ["Vercel (hosting)", "Neon (database)", "Resend (email, only if you opted in)"],
+      processors: ["Vercel (hosting)", "Neon (database)", "Resend (email, only if you opted in)", "Your browser maker's push service, such as Google (only if you turned on device notifications)"],
     },
     account: { id, name, email, role, createdAt, ageConfirmedAt: d.user.ageConfirmedAt ?? null, lastActiveAt: d.user.lastActiveAt ?? null },
     consents: consents.map((c) => ({ purpose: c.purpose, noticeVersion: c.version, grantedAt: c.grantedAt, withdrawnAt: c.withdrawnAt })),
@@ -104,5 +106,7 @@ export function buildDataExport(d: ExportInput, now = new Date()) {
     chatMessages: d.messages.map((m) => ({ organisation: m.organisation.name, body: m.deletedAt ? null : m.body, sentAt: m.createdAt, removed: !!m.deletedAt })),
     reportsFiled: d.reports.map((r) => ({ filedAt: r.createdAt, targetType: r.targetType, reason: r.reason, details: r.details, status: r.status })),
     notifications: d.notifications.map((n) => ({ at: n.createdAt, title: n.title, body: n.body })),
+    // The encryption keys are left out: they are credentials for sending to the device.
+    pushDevices: (d.pushDevices ?? []).map((p) => ({ addedAt: p.createdAt, pushService: new URL(p.endpoint).hostname })),
   };
 }

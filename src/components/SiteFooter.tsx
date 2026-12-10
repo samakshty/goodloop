@@ -8,6 +8,8 @@ const groups = [
 ];
 
 export function SiteFooter() {
+  // Set ANDROID_APK_URL to the published APK or Play Store listing to show the download link.
+  const apkUrl = process.env.ANDROID_APK_URL;
   return (
     <footer className="border-t bg-card/60">
       <div className="divider-scallop" aria-hidden />
@@ -17,6 +19,11 @@ export function SiteFooter() {
           <p className="mt-3 text-sm text-muted-foreground">
             Volunteering, made local. Find a cause, join your neighbours, and see the difference you make together.
           </p>
+          {apkUrl && (
+            <a href={apkUrl} className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-primary underline underline-offset-2">
+              Get the Android app
+            </a>
+          )}
         </div>
         {groups.map((g) => (
           <nav key={g.title} aria-label={g.title}>

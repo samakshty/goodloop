@@ -12,11 +12,14 @@ import { getConsentRows } from "@/features/privacy/consent-db";
 import { hasValidConsent, needsReconsent } from "@/features/privacy/consent";
 import { NomineeForm } from "@/features/privacy/NomineeForm";
 import { OPTIONAL_PURPOSES, PURPOSE_LABEL } from "@/features/privacy/notice";
+import { vapidConfig } from "@/features/push/logic";
+import { PushToggle } from "@/features/push/PushToggle";
 import { ERASURE_RETENTION_NOTES, JOIN_DISCLOSURE } from "@/features/privacy/rules";
 
 export default async function Page() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?callbackUrl=/me/privacy");
+  const push = vapidConfig();
   const memberships = await db.organisationMember.findMany({
     where: { userId: user.id, status: "ACTIVE" },
     select: { organisationId: true, hiddenFromList: true, organisation: { select: { name: true } } },
@@ -64,6 +67,8 @@ export default async function Page() {
           <p className="text-xs text-muted-foreground">Joining an organisation or registering for an event shares your name and email with its admins or organiser; you can leave or cancel at any time.</p>
         </CardContent>
       </Card>
+
+      {push && <PushToggle publicKey={push.publicKey} />}
 
       <Card>
         <CardHeader>

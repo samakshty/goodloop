@@ -52,6 +52,8 @@ model User {
   consents   ConsentRecord[] @relation("ConsentUser")
   grievances Grievance[]     @relation("GrievanceUser")
   nominee    Nominee?        @relation("NomineeUser")
+
+  pushSubscriptions PushSubscription[] @relation("PushUser")
 }
 
 model Account {

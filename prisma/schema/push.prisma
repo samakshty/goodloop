@@ -1,0 +1,13 @@
+// OWNER: Saransh. Web Push subscriptions: one row per browser or installed app that turned push on.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique // URL at the browser vendor's push service
+  p256dh    String // the device's public key; payloads are encrypted to it
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation("PushUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

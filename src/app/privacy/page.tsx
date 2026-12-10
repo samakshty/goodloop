@@ -83,6 +83,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
           <li><strong>Vercel:</strong> hosting the website.</li>
           <li><strong>Neon:</strong> the database that stores your data.</li>
           <li><strong>Resend:</strong> sending email, and only to people who opted in.</li>
+          <li><strong>Your browser maker&apos;s push service (for example Google on Android):</strong> delivering encrypted notifications, only if you turned them on for that device.</li>
         </ul>
       </section>
 

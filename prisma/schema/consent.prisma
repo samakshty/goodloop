@@ -8,6 +8,7 @@ enum ConsentPurpose {
   ORG_JOIN_SHARING // given when joining an organisation: admins and owners see my name and email
   EVENT_REGISTRATION_SHARING // given when registering for an event: the organiser sees my name and email
   GUARDIAN // verifiable parent or guardian consent for a user under 18 (s.9); see docs
+  PUSH_NOTIFICATIONS // optional: notifications on a phone or browser, turned on per device
 }
 
 enum GrievanceCategory {

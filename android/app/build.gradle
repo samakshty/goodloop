@@ -1,0 +1,48 @@
+// GoodLoop for Android: a Trusted Web Activity that runs the live website full screen, with its notifications.
+plugins {
+    id 'com.android.application'
+}
+
+// The website the app opens. Change it here (and rebuild) if the site moves to another domain.
+def host = 'goodloop-pi.vercel.app'
+def keystore = System.getenv('ANDROID_KEYSTORE_PATH')
+
+android {
+    namespace 'app.goodloop.twa'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.goodloop.twa'
+        minSdk 24
+        targetSdk 36
+        versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '1') as Integer)
+        versionName '1.0'
+
+        resValue 'string', 'hostName', host
+        resValue 'string', 'launchUrl', "https://${host}/"
+        resValue 'string', 'assetStatements',
+            "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${host}\\\"}}]"
+    }
+
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            if (keystore) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

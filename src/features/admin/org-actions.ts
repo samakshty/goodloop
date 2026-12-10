@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/session";
+import { pushToUsers } from "@/features/push/send";
 import { applyOrgStatus } from "./org-status";
 
 const schema = z.object({
@@ -23,7 +24,8 @@ export async function setOrganisationStatus(formData: FormData) {
   if (!parsed.success) throw new Error("Invalid input");
   const { orgId, status, reason } = parsed.data;
   const org = await db.organisation.findUnique({ where: { id: orgId }, select: { slug: true } });
-  await db.$transaction((tx) => applyOrgStatus(tx, { orgId, to: status, reason, actorId: admin.id }));
+  const { userIds, notice } = await db.$transaction((tx) => applyOrgStatus(tx, { orgId, to: status, reason, actorId: admin.id }));
+  await pushToUsers(userIds, notice);
   revalidatePath("/admin");
   revalidatePath("/orgs");
   if (org) revalidatePath(`/orgs/${org.slug}`);

@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { markAllNotificationsRead, markNotificationRead } from "@/features/notifications/actions";
 import { listNotifications, purgeReadNotifications } from "@/features/notifications/data";
+import { vapidConfig } from "@/features/push/logic";
+import { PushToggle } from "@/features/push/PushToggle";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   await purgeReadNotifications({ userId: user.id }).catch(() => undefined);
   const { items, pages } = await listNotifications(user.id, page);
   const hasUnread = items.some((n) => !n.readAt);
+  const push = vapidConfig();
 
   return (
     <div className="space-y-6">
@@ -33,6 +36,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           ) : undefined
         }
       />
+
+      {push && <PushToggle publicKey={push.publicKey} />}
 
       {items.length === 0 ? (
         <EmptyState title="You're all caught up." description="New activity from your organisations and events will appear here." />
