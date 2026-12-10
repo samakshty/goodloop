@@ -45,6 +45,7 @@ export async function getOrganisationsForAdmin() {
   const orgs = await db.organisation.findMany({
     select: {
       id: true, name: true, slug: true, status: true, statusReason: true, createdAt: true,
+      state: true, district: true, phone: true, darpanId: true, sector: true,
       createdBy: { select: { name: true, email: true } },
       _count: { select: { members: true } },
     },

@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { CAUSES } from "@/features/events/types";
 import { slugError, slugify } from "./slug";
+import { registrationFields } from "./registration";
 
 export const MAX_ORGS_PER_USER = 3;
 export const JOIN_POLICIES = ["OPEN", "REQUEST", "INVITE_ONLY"] as const;
@@ -12,6 +13,7 @@ const emptyToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === 
 
 export const createOrgSchema = z
   .object({
+    ...registrationFields,
     name: z.string().trim().min(3, "Name must be at least 3 characters").max(80, "Name cannot exceed 80 characters"),
     slug: z.preprocess(emptyToUndefined, z.string().trim().toLowerCase().optional()),
     description: z.string().trim().min(10, "Describe the organisation in at least 10 characters").max(2000, "Description cannot exceed 2000 characters"),

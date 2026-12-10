@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CAUSES } from "@/features/events/types";
 import { CAUSE_META } from "@/features/discovery/cause";
 import { createOrganisation } from "../actions/create";
+import { RegistrationFields } from "./RegistrationFields";
 
 const selectClass = "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm shadow-sm";
 
@@ -18,14 +19,23 @@ export function CreateOrgForm() {
   const err = (k: string) => fe[k] && <p role="alert" className="text-sm text-destructive">{fe[k]}</p>;
 
   return (
-    <form action={action} className="space-y-5">
+    <form
+      action={action}
+      // Submitting this way keeps what was typed when the server returns an error.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="space-y-5"
+    >
       {state?.error && (
         <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {state.error}
         </div>
       )}
       <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
+        <Label htmlFor="name">Organisation name</Label>
         <Input id="name" name="name" required minLength={3} maxLength={80} aria-invalid={!!fe.name} />
         {err("name")}
       </div>
@@ -54,17 +64,11 @@ export function CreateOrgForm() {
         </div>
         {err("causes")}
       </fieldset>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="address">Location (optional)</Label>
-          <Input id="address" name="address" placeholder="City or area" maxLength={200} />
-          {err("address")}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="website">Website (optional)</Label>
-          <Input id="website" name="website" type="url" placeholder="https://" maxLength={200} />
-          {err("website")}
-        </div>
+      <RegistrationFields errors={fe} />
+      <div className="space-y-2">
+        <Label htmlFor="website">Website (optional)</Label>
+        <Input id="website" name="website" type="url" placeholder="https://" maxLength={200} />
+        {err("website")}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">

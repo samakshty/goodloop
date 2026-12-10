@@ -32,7 +32,7 @@ const form = (o: Record<string, string | string[]>) => {
   for (const [k, v] of Object.entries(o)) for (const x of Array.isArray(v) ? v : [v]) fd.append(k, x);
   return fd;
 };
-const valid = { name: "Green Hands", description: "We clean up parks.", causes: ["ENVIRONMENT"], joinPolicy: "OPEN" };
+const valid = { state: "Delhi", district: "North West", phone: "9876543210", darpanId: "DL/2017/0123456", sector: "Children", name: "Green Hands", description: "We clean up parks.", causes: ["ENVIRONMENT"], joinPolicy: "OPEN" };
 
 beforeEach(() => {
   vi.clearAllMocks();

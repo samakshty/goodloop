@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import Link from "next/link";
 import { HandHeart, CalendarHeart } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { signupAction } from "./actions";
 import { signupSchema } from "./schema";
 import { PasswordInput } from "./PasswordInput";
 import { FieldError } from "./FieldError";
+import { RegistrationFields } from "@/features/organisations/components/RegistrationFields";
 
 type Field = "name" | "email" | "password";
 type Errors = Partial<Record<Field, string>>;
@@ -19,17 +20,17 @@ type AccountType = "USER" | "ORGANISER";
 
 const ROLES = [
   { value: "USER", title: "Volunteer", desc: "Find events and give your time nearby.", Icon: HandHeart, tone: "text-peacock peer-checked:border-peacock peer-checked:bg-peacock/10" },
-  { value: "ORGANISER", title: "Organiser", desc: "Run events and rally helpers. Needs admin approval.", Icon: CalendarHeart, tone: "text-primary peer-checked:border-primary peer-checked:bg-primary/10" },
+  { value: "ORGANISER", title: "Organisation", desc: "Run events and rally helpers. Needs admin approval.", Icon: CalendarHeart, tone: "text-primary peer-checked:border-primary peer-checked:bg-primary/10" },
 ] as const;
 
-function RoleCards({ defaultType }: { defaultType: AccountType }) {
+function RoleCards({ defaultType, onChange }: { defaultType: AccountType; onChange: (type: AccountType) => void }) {
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-medium leading-none">I want to join as</legend>
       <div className="grid gap-3 sm:grid-cols-2">
         {ROLES.map(({ value, title, desc, Icon, tone }) => (
           <label key={value} className="relative block cursor-pointer">
-            <input type="radio" name="accountType" value={value} defaultChecked={defaultType === value} className="peer sr-only" />
+            <input type="radio" name="accountType" value={value} defaultChecked={defaultType === value} onChange={() => onChange(value)} className="peer sr-only" />
             <span
               className={cn(
                 "flex h-full flex-col gap-1.5 rounded-xl border-2 border-border bg-card p-4 transition-all hover:border-primary/40 hover:shadow-soft",
@@ -55,6 +56,7 @@ export function SignupForm({ defaultType = "USER", lang = "en" }: { defaultType?
   const ui = UI_TEXT[lang];
   const [state, action, pending] = useActionState(signupAction, undefined);
   const [errors, setErrors] = useState<Errors>({});
+  const [type, setType] = useState<AccountType>(defaultType);
 
   function validate(name: Field, value: string) {
     const r = signupSchema.shape[name].safeParse(value);
@@ -64,11 +66,29 @@ export function SignupForm({ defaultType = "USER", lang = "en" }: { defaultType?
     [errors[id] ? `${id}-error` : null, extra].filter(Boolean).join(" ") || undefined;
 
   return (
-    <form action={action} className="space-y-5">
+    <form
+      action={action}
+      // Submitting this way keeps what was typed when the server returns an error.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="space-y-5"
+    >
       <input type="hidden" name="lang" value={lang} />
-      <RoleCards defaultType={defaultType} />
+      <RoleCards defaultType={defaultType} onChange={setType} />
+      {type === "ORGANISER" && (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="orgName">Organisation name</Label>
+            <Input id="orgName" name="orgName" required minLength={3} maxLength={80} autoComplete="organization" />
+          </div>
+          <RegistrationFields />
+        </div>
+      )}
       <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
+        <Label htmlFor="name">{type === "ORGANISER" ? "Your name (contact person)" : "Name"}</Label>
         <Input
           id="name" name="name" required autoComplete="name"
           aria-invalid={!!errors.name} aria-describedby={describe("name")}

@@ -8,6 +8,7 @@ import { ArrowLeft, Building2, CalendarDays, CalendarPlus, Clock, MapPin, Ticket
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CauseBadge, CauseTile } from "@/features/discovery/cause";
+import { DonationWarning } from "@/features/discovery/DonationWarning";
 import { CopyLinkButton } from "@/features/discovery/CopyLinkButton";
 import { getEventDetail } from "@/features/discovery/queries";
 import { getSpotsLeft } from "@/features/events/types";
@@ -148,6 +149,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               </div>
             </CardContent>
           </Card>
+
+          <DonationWarning />
 
           <Card variant="warm">
             <CardContent className="flex items-center gap-3 p-4">

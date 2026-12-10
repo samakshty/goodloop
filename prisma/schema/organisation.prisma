@@ -65,6 +65,12 @@ model Organisation {
   website      String?
   logoUrl      String?
   address      String?
+  // Registration details, checked by an admin before approval. Optional only for older rows.
+  state        String?
+  district     String?
+  phone        String?
+  darpanId     String?
+  sector       String?
   lat          Float?
   lng          Float?
   causes       Cause[]

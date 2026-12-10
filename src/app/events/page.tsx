@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { DonationWarning } from "@/features/discovery/DonationWarning";
 import { EventList } from "@/features/discovery/EventList";
 import { FilterBar } from "@/features/discovery/FilterBar";
 import { Pagination } from "@/features/discovery/Pagination";
@@ -37,6 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         description="Blood camps, food and clothes drives, clean-ups, teaching and more, hosted by people and organisations in your community."
         as="h1"
       />
+      <DonationWarning />
       <Suspense>
         <FilterBar />
       </Suspense>

@@ -16,7 +16,7 @@ export async function applyOrgStatus(
   tx: Prisma.TransactionClient,
   args: { orgId: string; to: Exclude<OrgStatus, "PENDING">; reason?: string; actorId: string },
 ) {
-  const org = await tx.organisation.findUnique({ where: { id: args.orgId }, select: { id: true, name: true, slug: true, status: true } });
+  const org = await tx.organisation.findUnique({ where: { id: args.orgId }, select: { id: true, name: true, slug: true, status: true, createdById: true } });
   if (!org) throw new Error("Organisation not found");
   const from = org.status as OrgStatus;
   if (!canTransitionOrgStatus(from, args.to)) throw new Error(`Can't change an organisation from ${from} to ${args.to}`);
@@ -27,6 +27,23 @@ export async function applyOrgStatus(
     where: { id: org.id },
     data: { status: args.to, statusReason: statusNeedsReason(args.to) ? reason : null },
   });
+  // One decision covers both: the creator's organiser account follows the organisation.
+  if (args.to === "VERIFIED") {
+    await tx.user.updateMany({
+      where: { id: org.createdById, role: "ORGANISER", organiserStatus: { in: from === "REJECTED" ? ["PENDING", "REJECTED"] : ["PENDING"] } },
+      data: { organiserStatus: "APPROVED" },
+    });
+  } else if (args.to === "REJECTED") {
+    await tx.user.updateMany({
+      where: {
+        id: org.createdById,
+        role: "ORGANISER",
+        organiserStatus: "PENDING",
+        organisationsCreated: { none: { status: { in: ["PENDING", "VERIFIED"] } } },
+      },
+      data: { organiserStatus: "REJECTED" },
+    });
+  }
   await logAudit(
     {
       actorId: args.actorId,

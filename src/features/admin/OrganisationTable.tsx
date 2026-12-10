@@ -40,6 +40,16 @@ export function OrganisationTable({ orgs }: { orgs: Org[] }) {
               <td className={tableStyles.td}>
                 <a href={`/orgs/${o.slug}`} className="font-medium hover:underline">{o.name}</a>
                 <p className="text-xs text-muted-foreground">{o._count.members} member(s)</p>
+                {o.darpanId ? (
+                  <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 text-xs">
+                    <dt className="text-muted-foreground">Darpan ID</dt><dd>{o.darpanId}</dd>
+                    <dt className="text-muted-foreground">Sector</dt><dd>{o.sector}</dd>
+                    <dt className="text-muted-foreground">Location</dt><dd>{o.district}, {o.state}</dd>
+                    <dt className="text-muted-foreground">Phone</dt><dd>{o.phone}</dd>
+                  </dl>
+                ) : (
+                  <p className="mt-1 text-xs text-muted-foreground">No registration details</p>
+                )}
               </td>
               <td className={tableStyles.td}>{o.createdBy.name ?? o.createdBy.email}</td>
               <td className={tableStyles.td}>

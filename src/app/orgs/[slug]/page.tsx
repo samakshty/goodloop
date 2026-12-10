@@ -19,6 +19,7 @@ import { getOrganisationForViewer, getOrgMembersForList, getUpcomingOrgEvents } 
 import { joinButtonState } from "@/features/organisations/rules";
 import { OrgAnnouncements } from "@/features/announcements/OrgAnnouncements";
 import { ChatLink } from "@/features/chat/ChatLink";
+import { DonationWarning } from "@/features/discovery/DonationWarning";
 import { DriveProgress } from "@/features/drives/DriveProgress";
 import { getOrgDrives } from "@/features/drives/queries";
 import { orgAccess } from "@/features/organisations/status";
@@ -82,8 +83,8 @@ export default async function OrgProfilePage({
             <>
               <p className="font-semibold">{sp.created ? "Organisation created!" : "Pending verification"}</p>
               <p>
-                A platform admin will review it soon. Until then only you and your admins can see this page. Once it is verified it
-                appears in the directory and people can join.
+                Please wait: a platform admin is checking your details. Until then only you and your admins can see this page. Once it
+                is approved it appears in the directory, people can join and you can create events.
               </p>
             </>
           )}
@@ -133,6 +134,8 @@ export default async function OrgProfilePage({
           </div>
         </div>
       </header>
+
+      <DonationWarning />
 
       <nav aria-label="Organisation sections" className="-mx-1 flex gap-1 overflow-x-auto border-b px-1">
         {TABS.map(([key, label]) => (

@@ -22,11 +22,17 @@ describe("slug", () => {
 });
 
 describe("createOrgSchema", () => {
-  const valid = { name: "Green Hands", description: "We clean up parks.", causes: ["ENVIRONMENT"], joinPolicy: "REQUEST" };
+  const registration = { state: "Delhi", district: "North West", phone: "98765 43210", darpanId: "dl/2017/0123456", sector: "Children" };
+  const valid = { ...registration, name: "Green Hands", description: "We clean up parks.", causes: ["ENVIRONMENT"], joinPolicy: "REQUEST" };
   it("accepts valid input and derives the slug", () => {
     const r = createOrgSchema.safeParse(valid);
     expect(r.success && r.data.slug).toBe("green-hands");
     expect(r.success && r.data.visibility).toBe("PUBLIC");
+  });
+  it("requires registration details and normalises them", () => {
+    const r = createOrgSchema.safeParse(valid);
+    expect(r.success && [r.data.phone, r.data.darpanId]).toEqual(["9876543210", "DL/2017/0123456"]);
+    for (const key of Object.keys(registration)) expect(createOrgSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);
   });
   it("flags a reserved slug on the slug field", () => {
     const r = createOrgSchema.safeParse({ ...valid, slug: "admin" });
