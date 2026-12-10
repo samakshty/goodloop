@@ -1,7 +1,8 @@
 // Unit tests for slugs, schemas and join/invite rules. Pure logic, no DB.
 import { describe, expect, it } from "vitest";
 import { slugError, slugify } from "./slug";
-import { createInviteSchema, createOrgSchema, parseDirectoryParams } from "./schema";
+import { orgSignupSchema } from "./registration";
+import { createInviteSchema, parseDirectoryParams } from "./schema";
 import { canSeeOrg, decideInvite, decideJoin, inviteProblem, joinButtonState, type InviteFacts } from "./rules";
 
 const org = { status: "VERIFIED", visibility: "PUBLIC", archived: false, joinPolicy: "OPEN" } as const;
@@ -21,32 +22,12 @@ describe("slug", () => {
   });
 });
 
-describe("createOrgSchema", () => {
-  const registration = { state: "Delhi", district: "North West", phone: "98765 43210", darpanId: "dl/2017/0123456", sector: "Children" };
-  const valid = { ...registration, name: "Green Hands", description: "We clean up parks.", causes: ["ENVIRONMENT"], joinPolicy: "REQUEST" };
-  it("accepts valid input and derives the slug", () => {
-    const r = createOrgSchema.safeParse(valid);
-    expect(r.success && r.data.slug).toBe("green-hands");
-    expect(r.success && r.data.visibility).toBe("PUBLIC");
-  });
-  it("requires registration details and normalises them", () => {
-    const r = createOrgSchema.safeParse(valid);
+describe("orgSignupSchema", () => {
+  const valid = { orgName: "Green Hands", state: "Delhi", district: "North West", phone: "98765 43210", darpanId: "dl/2017/0123456", sector: "Children" };
+  it("requires every registration detail and normalises them", () => {
+    const r = orgSignupSchema.safeParse(valid);
     expect(r.success && [r.data.phone, r.data.darpanId]).toEqual(["9876543210", "DL/2017/0123456"]);
-    for (const key of Object.keys(registration)) expect(createOrgSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);
-  });
-  it("flags a reserved slug on the slug field", () => {
-    const r = createOrgSchema.safeParse({ ...valid, slug: "admin" });
-    expect(r.success).toBe(false);
-    if (!r.success) expect(r.error.issues[0].path).toEqual(["slug"]);
-  });
-  it("rejects a name that slugifies to a reserved word", () => {
-    expect(createOrgSchema.safeParse({ ...valid, name: "Manage" }).success).toBe(false);
-  });
-  it("requires a cause and a valid policy and http(s) website", () => {
-    expect(createOrgSchema.safeParse({ ...valid, causes: [] }).success).toBe(false);
-    expect(createOrgSchema.safeParse({ ...valid, joinPolicy: "ANY" }).success).toBe(false);
-    expect(createOrgSchema.safeParse({ ...valid, website: "javascript:alert(1)" }).success).toBe(false);
-    expect(createOrgSchema.safeParse({ ...valid, website: "", address: "" }).success).toBe(true);
+    for (const key of Object.keys(valid)) expect(orgSignupSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);
   });
 });
 

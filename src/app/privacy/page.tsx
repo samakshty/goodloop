@@ -39,6 +39,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
               <tr className="border-b"><td className="py-1 pr-3">Date of birth (checked once; kept only for under-18s)</td><td className="py-1 pr-3">Confirm you are 18 or older (s.9)</td><td className="py-1">Legal duty</td></tr>
               <tr className="border-b"><td className="py-1 pr-3">Event registrations</td><td className="py-1 pr-3">Tell the organiser who is coming</td><td className="py-1">Your consent when you register</td></tr>
               <tr className="border-b"><td className="py-1 pr-3">Memberships, chat messages, reports you file</td><td className="py-1 pr-3">Run organisations and chat, handle abuse</td><td className="py-1">Your consent when you join</td></tr>
+              <tr className="border-b"><td className="py-1 pr-3">Organisation registration: name, state, district, phone number, Darpan ID, sector</td><td className="py-1 pr-3">Check an organisation before approving it</td><td className="py-1">Given by you to register it</td></tr>
               <tr className="border-b"><td className="py-1 pr-3">Last sign-in time</td><td className="py-1 pr-3">Delete accounts that stay inactive</td><td className="py-1">Account consent</td></tr>
               <tr className="border-b"><td className="py-1 pr-3">Consent history, grievances, nominee</td><td className="py-1 pr-3">Prove what you agreed, answer complaints, act on your nomination</td><td className="py-1">Legal duty and your request</td></tr>
               <tr><td className="py-1 pr-3">Moderation and security audit log</td><td className="py-1 pr-3">Keep the platform safe; legal log retention</td><td className="py-1">Legal duty, legitimate use</td></tr>
@@ -50,7 +51,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
 
       <section className="space-y-2">
         <h2 className="text-lg font-medium">2. Who can see it</h2>
-        <p className="text-sm">{JOIN_DISCLOSURE} Event organisers see the name and email of people registered for their events. Other users never see your email or phone number. Chat is visible to members of that organisation, and platform admins can read it when handling a report.</p>
+        <p className="text-sm">{JOIN_DISCLOSURE} Event organisers see the name and email of people registered for their events. Other users never see your email or phone number. Chat is visible to members of that organisation, and platform admins can read it when handling a report. An organisation&apos;s phone number and Darpan ID are for platform admins and are not shown publicly; its district and state may appear as its location.</p>
       </section>
 
       <section className="space-y-2">
@@ -69,6 +70,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         <h2 className="text-lg font-medium">4. How long we keep data</h2>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>Account data: until you delete it, or after {RETENTION_DAYS.inactiveAccount / 365} years without signing in (we email you {RETENTION_DAYS.inactiveNotice} days before).</li>
+          <li>Organisation registration details: kept with the organisation&apos;s record, even if the account that registered it is deleted.</li>
           <li>Read notifications: {RETENTION_DAYS.readNotification} days. Chat messages: {RETENTION_DAYS.chatMessage / 365} years.</li>
           <li>Audit log: {RETENTION_DAYS.auditLog / 365} years (never less than one year). Resolved grievances: {RETENTION_DAYS.resolvedGrievance / 365} years.</li>
         </ul>

@@ -20,7 +20,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-enum class Kind { TEXT, LONG, EMAIL, PASSWORD, NUMBER, SELECT, MULTI, CHECK, DATE, DATETIME }
+enum class Kind { TEXT, LONG, EMAIL, PASSWORD, NUMBER, SELECT, DROPDOWN, NOTE, MULTI, CHECK, DATE, DATETIME }
 
 class Field(
     val key: String,
@@ -28,6 +28,7 @@ class Field(
     val kind: Kind = Kind.TEXT,
     val initial: Any? = null,
     val options: List<Pair<String, String>> = emptyList(),
+    val showIf: (Map<String, Any>) -> Boolean = { true },
 )
 
 fun choices(values: List<String>) = values.map { it to pretty(it) }
@@ -59,7 +60,8 @@ fun Form(
     }
     val runner = rememberRunner()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        fields.forEach { field -> Input(field, values[field.key]!!) { values[field.key] = it } }
+        // A field list can arrive after the first composition, so fall back to an empty value.
+        fields.filter { it.showIf(values) }.forEach { field -> Input(field, values[field.key] ?: "") { values[field.key] = it } }
         extra()
         Button({ runner(success, onDone) { send(values.toMap()) } }, Modifier.fillMaxWidth(), enabled = !runner.busy) {
             Text(if (runner.busy) "Please wait..." else submit)
@@ -79,6 +81,18 @@ private fun Input(field: Field, value: Any, onChange: (Any) -> Unit) {
             Muted(field.label)
             Chips(field.options, value as String) { onChange(it) }
         }
+        Kind.DROPDOWN -> {
+            var open by remember { mutableStateOf(false) }
+            Box {
+                OutlinedButton({ open = true }, Modifier.fillMaxWidth()) {
+                    Text(if (value == "") "${field.label}: choose" else "${field.label}: $value")
+                }
+                DropdownMenu(open, { open = false }) {
+                    field.options.forEach { (v, label) -> DropdownMenuItem({ Text(label) }, { onChange(v); open = false }) }
+                }
+            }
+        }
+        Kind.NOTE -> Muted(field.label)
         Kind.MULTI -> Column {
             Muted(field.label)
             @Suppress("UNCHECKED_CAST")

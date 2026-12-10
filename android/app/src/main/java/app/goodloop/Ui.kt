@@ -31,6 +31,7 @@ import java.time.format.DateTimeFormatter
 val LocalNav = staticCompositionLocalOf<NavHostController> { error("no nav") }
 
 private val Light = lightColorScheme(
+    tertiaryContainer = Color(0xFFFCEFC7), onTertiaryContainer = Color(0xFF3F2E00), // amber, for warnings
     primary = Color(0xFFB4531A), onPrimary = Color.White, primaryContainer = Color(0xFFFFE3D1), onPrimaryContainer = Color(0xFF3A1600),
     secondary = Color(0xFF047857), onSecondary = Color.White, secondaryContainer = Color(0xFFD3F2E5), onSecondaryContainer = Color(0xFF002116),
     background = Color(0xFFFFFBF6), surface = Color(0xFFFFFBF6), surfaceVariant = Color(0xFFF4E9DF),
@@ -38,6 +39,7 @@ private val Light = lightColorScheme(
     surfaceContainerHighest = Color(0xFFFFFFFF),
 )
 private val Dark = darkColorScheme(
+    tertiaryContainer = Color(0xFF574400), onTertiaryContainer = Color(0xFFFFE08A),
     primary = Color(0xFFFFB68C), primaryContainer = Color(0xFF8A3A0A), secondary = Color(0xFF7FD8B6), secondaryContainer = Color(0xFF00513A),
     background = Color(0xFF17130F), surface = Color(0xFF17130F),
 )
@@ -180,6 +182,16 @@ fun Muted(text: String) = Text(text, style = MaterialTheme.typography.bodySmall,
 
 @Composable
 fun Empty(text: String) = Text(text, Modifier.fillMaxWidth().padding(32.dp), textAlign = TextAlign.Center)
+
+/** The website's safety notice, shown wherever people may be asked for money. */
+@Composable
+fun DonationWarning() = Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.medium) {
+    Text(
+        "Please verify all details before making any monetary donations. GoodLoop is not responsible for any donations made.",
+        Modifier.fillMaxWidth().padding(12.dp),
+        style = MaterialTheme.typography.bodySmall,
+    )
+}
 
 @Composable
 fun Tag(text: String) = Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {

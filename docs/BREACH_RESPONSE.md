@@ -38,4 +38,4 @@ Start the clock at the moment we become *aware* of the breach.
 Hashed passwords, HTTPS and HSTS, secure headers, rate-limited login and signup, server-side role checks, no emails or passwords in logs (emails are masked), no IP addresses stored with consent records, minimal data collected, retention purge script. See the safeguards section of `docs/DPDP_COMPLIANCE.md`.
 
 ## Gaps
-No automated alerting or anomaly detection; no tested drill; no encrypted-at-rest field-level encryption beyond the database provider's. Schedule a tabletop exercise once a term.
+Organisation contact numbers and Darpan IDs are now stored, so include them when assessing what a breach exposed. No automated alerting or anomaly detection; no tested drill; no encrypted-at-rest field-level encryption beyond the database provider's. Schedule a tabletop exercise once a term.

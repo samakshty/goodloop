@@ -52,7 +52,6 @@ fun OrganiserScreen() {
                     item { Muted("${events.size} events · ${events.sumOf { it.obj("_count")?.int("registrations") ?: 0 }} registrations") }
                     if (events.isEmpty()) item { Empty("Create your first event.") }
                     items(events.size) { EventAdminCard(events[it], reload) }
-                    item { Spacer(Modifier.height(72.dp)) } // keeps the last card clear of the New event button
                 }
             }
         }

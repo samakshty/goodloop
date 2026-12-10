@@ -119,8 +119,8 @@ export async function FeaturedOrgs() {
           <EmptyState
             className="mt-8"
             title="Organisations are on their way"
-            description="Run an NGO, club or resident group? Create a page, get verified and invite your members."
-            action={<Button asChild><Link href="/orgs/new">Create an organisation</Link></Button>}
+            description="Run a registered NGO? Sign up as an organisation, get verified and invite your members."
+            action={<Button asChild><Link href="/signup?as=organiser">Register your organisation</Link></Button>}
           />
         ) : (
           <ul className="mt-8 grid gap-4 md:grid-cols-3">

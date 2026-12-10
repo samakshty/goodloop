@@ -79,6 +79,7 @@ fun EventsScreen() {
                     events.map { ev -> Pin(ev.optDouble("lat"), ev.optDouble("lng"), ev.str("title")) { nav.navigate("event/${ev.str("id")}") } },
                     Modifier.fillMaxSize(),
                 ) else Page {
+                    item { DonationWarning() }
                     item { Muted("${data.int("total")} opportunities") }
                     if (events.isEmpty()) item { Empty("Nothing matches yet. Try changing the filters.") }
                     items(events.size) { EventCard(events[it]) }
@@ -132,6 +133,7 @@ fun EventScreen(id: String) {
             Page {
                 item { Tag(pretty(event.str("cause"))) }
                 item { Heading(event.str("title")) }
+                item { DonationWarning() }
                 item {
                     Block {
                         Title(dateTime(event.str("startsAt")))

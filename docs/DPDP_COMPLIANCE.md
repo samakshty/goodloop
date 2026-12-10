@@ -9,6 +9,9 @@
 | Role, organiser status, bannedAt | `User` | Access control, moderation | |
 | `ageConfirmedAt`, `dateOfBirth` | `User` | s.9 age gate | DOB **kept only for minors** under the guardian flow; adults' DOB is discarded after the check. |
 | `lastActiveAt` | `User` | Inactive-account retention | Set at login. |
+| Organisation contact phone, Darpan ID, state, district, sector | `Organisation` | Verifying an organisation before approval | The phone number may be a person's. Shown to platform admins. |
+| Push subscription (browser endpoint and keys) | `PushSubscription` | Browser notifications the user turned on | Deleted with the account. |
+| On the phone: session cookie, cached name and email | Android app storage | Staying signed in | Cleared at logout; app backup is disabled. The app sends nothing to a push service. |
 | Registrations | `Registration` | Organiser sees who is coming | |
 | Memberships, hidden flag | `OrganisationMember` | Org membership | `hiddenFromList` defaults to hidden unless the member opted in. |
 | Chat messages | `Message` | Org chat | Anonymised on account deletion. |
@@ -19,7 +22,7 @@
 | Nominee | `Nominee` | s.14 | Name, email, relationship. |
 | Account provider tokens | `Account`, `Session` | Auth.js adapter tables | Unused with credentials login; empty in practice. |
 
-Not collected: phone numbers, government IDs, precise device or IP data, advertising identifiers. Event latitude/longitude and addresses belong to events and organisations, not to people. The pre-existing `Invite.email` is optional and visible only to organisation admins.
+Not collected from volunteers: phone numbers or government IDs. Also not collected: precise device or IP data, advertising identifiers. Event latitude/longitude and addresses belong to events and organisations, not to people. The pre-existing `Invite.email` is optional and visible only to organisation admins.
 Visibility of contact data: other users never see emails. Organisation admins see name and email of members (disclosed at join, consent recorded as `ORG_JOIN_SHARING`). Event organisers see name and email of registrants (disclosed beside the Register button, recorded as `EVENT_REGISTRATION_SHARING`). Platform admins see users for moderation.
 
 ## 2. Section-by-section checklist
@@ -80,6 +83,7 @@ Implemented as constants in `src/features/privacy/retention.ts`; executed by `sc
 User-triggered erasure (`deleteAccount`): removes memberships, registrations, notifications, reports, consents, nominee and independent events; chat and announcements are reassigned to "Deleted user"; audit and grievance rows are unlinked. These retention exceptions are shown to the user before deletion. Confirmation by typing the email address is required; admins cannot self-delete; the last owner of an organisation must transfer ownership first.
 
 ## 6. Gaps needing the team or legal
+0. **Review the organisation registration wording.** The sign-up notice (English and Hindi) and `/privacy` now cover organisation details, but the text needs legal and translator review. `NOTICE_VERSION` was not changed, so existing consents stay valid. There is no separate consent tick for these details.
 1. **Appoint a Grievance Officer** and set `GRIEVANCE_OFFICER_NAME/EMAIL/ADDRESS`. Placeholders show until then.
 2. **Legal review** of the Privacy Policy, Terms and the Hindi text; confirm bases, retention periods and the 90-day timeline.
 3. **Data processing agreements** with Vercel, Neon, Resend; confirm regions and cross-border position.

@@ -8,6 +8,14 @@ A native app (Kotlin and Jetpack Compose) in `android/`. It talks to the website
 
 A new web feature needs a screen in the app too; deploying the website alone does not add it.
 
+## What the app covers
+
+Browsing, filtering and mapping events, registration, groups, announcements, chat, alerts, profile and privacy
+rights, organiser tools, organisation management and platform admin.
+
+Neither the app nor the website creates organisations on the spot. A group registers by choosing **Organisation** at sign-up and giving
+its name, state, district, phone number, Darpan ID and sector; it stays hidden until a platform admin approves it.
+
 ## Run it locally
 
 Start the website on port 3200 with a local or personal Neon database, then:
@@ -53,3 +61,12 @@ notifications about every 15 minutes, so alerts can be late, and some phones del
 Browser users get instant Web Push after pressing **Turn on** on the website.
 
 There are no event reminders yet.
+
+## Testing
+
+There are no automated UI tests. Releases are checked by hand on an Android emulator with the signed release build:
+launch, sign-up (volunteer and organisation), login, events, registration, map, groups, announcements, chat, event
+creation, management, privacy and admin screens. Still unverified: delivery of a background notification and a
+physical phone.
+
+Version 1.0.0 was a web wrapper that closed on opening, and 2.0.0 cannot register organisations. Use 2.0.1 or newer.

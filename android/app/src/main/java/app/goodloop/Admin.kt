@@ -39,6 +39,11 @@ fun AdminScreen() {
                         Tag(pretty(status))
                         Title(o.str("name"))
                         Muted(o.obj("createdBy")?.str("email").orEmpty())
+                        if (o.str("darpanId").isEmpty()) Muted("No registration details")
+                        else Text(
+                            "Darpan ID: ${o.str("darpanId")}\nSector: ${o.str("sector")}\n" +
+                                "Location: ${o.str("district")}, ${o.str("state")}\nPhone: ${o.str("phone")}",
+                        )
                         o.strOrNull("statusReason")?.let { Muted("Reason: $it") }
                         Buttons {
                             OutlinedButton({ nav.navigate("org/${o.str("slug")}") }) { Text("View") }

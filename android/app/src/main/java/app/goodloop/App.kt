@@ -157,7 +157,6 @@ private fun Root(pending: String?, consumed: () -> Unit) {
                 screen("event/{id}") { EventScreen(it("id")) }
                 screen("orgs") { OrgsScreen() }
                 screen("org/{slug}") { OrgScreen(it("slug")) }
-                screen("createOrg") { CreateOrgScreen() }
                 screen("announcements/{slug}") { AnnouncementsScreen(it("slug")) }
                 screen("chat/{slug}") { ChatScreen(it("slug")) }
                 screen("invite/{token}") { InviteScreen(it("token")) }

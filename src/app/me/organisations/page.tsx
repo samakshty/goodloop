@@ -27,12 +27,7 @@ export default async function MyOrganisationsPage() {
         eyebrow="Your space"
         title="My organisations"
         description="Communities you belong to."
-        actions={
-          <>
-            <Button asChild variant="outline" size="sm"><Link href="/orgs">Browse directory</Link></Button>
-            <Button asChild size="sm"><Link href="/orgs/new">Create organisation</Link></Button>
-          </>
-        }
+        actions={<Button asChild variant="outline" size="sm"><Link href="/orgs">Browse directory</Link></Button>}
       />
 
       {memberships.length === 0 && pending.length === 0 ? (

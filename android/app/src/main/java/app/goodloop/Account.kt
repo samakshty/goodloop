@@ -99,23 +99,40 @@ fun SignupScreen() {
                 }
             }
             item {
+                val organisation = { values: Map<String, Any> -> values["accountType"] == "ORGANISER" }
+                var next by remember { mutableStateOf<String?>(null) }
                 Form(
                     listOf(
+                        Field("accountType", "I want to join as", Kind.SELECT, null, listOf("USER" to "Volunteer", "ORGANISER" to "Organisation")),
+                        Field("orgName", "Organisation name", showIf = organisation),
+                        Field("state", "State", Kind.DROPDOWN, options = t.strings("states").map { it to it }, showIf = organisation),
+                        Field("district", "District", showIf = organisation),
+                        Field("phone", "Phone number", Kind.NUMBER, showIf = organisation),
+                        Field("darpanId", "Darpan ID (like DL/2017/0123456)", showIf = organisation),
+                        Field("sector", "Sector", Kind.DROPDOWN, options = t.strings("sectors").map { it to it }, showIf = organisation),
+                        Field(
+                            "review", "A GoodLoop admin checks these details before approving your organisation. Until then it is not public.",
+                            Kind.NOTE, showIf = organisation,
+                        ),
                         Field("name", "Your name"),
                         Field("email", "Email", Kind.EMAIL),
                         Field("password", "Password (8+ characters)", Kind.PASSWORD),
-                        Field("accountType", "I want to", Kind.SELECT, null, listOf("USER" to "Volunteer", "ORGANISER" to "Organise events")),
                         Field("dateOfBirth", "Date of birth", Kind.DATE),
                         Field("acceptNotice", t.str("account"), Kind.CHECK),
                         Field("emailNotifications", t.str("email"), Kind.CHECK),
                         Field("memberVisibility", t.str("visibility"), Kind.CHECK),
                     ),
                     "Create account",
-                    "Welcome to GoodLoop!",
-                    { nav.popBackStack() },
+                    "Account created.",
+                    {
+                        nav.popBackStack()
+                        next?.let { nav.navigate(it) }
+                    },
                 ) { v ->
                     val values = v.mapValues { (_, value) -> if (value is Boolean) (if (value) "on" else null) else value }
-                    Api.act("signupAction", null, form(values + ("lang" to lang)))
+                    val result = Api.act("signupAction", null, form(values + ("lang" to lang))) as? JSONObject
+                    // An organisation lands on its own page, which says it is waiting for approval.
+                    next = result?.strOrNull("redirect")?.let { Uri.parse(it).path }?.let(::routeFor)?.takeIf { it.startsWith("org/") }
                     Session.refresh()
                 }
             }

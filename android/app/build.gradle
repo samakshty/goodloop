@@ -18,7 +18,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '100') as Integer)
-        versionName '2.0.0'
+        versionName '2.0.1'
         buildConfigField 'String', 'API_URL', "\"${apiUrl}\""
         manifestPlaceholders = [cleartext: apiUrl.startsWith('http://').toString()]
     }

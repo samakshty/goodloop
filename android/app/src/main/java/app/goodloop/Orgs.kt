@@ -22,13 +22,7 @@ fun OrgsScreen() {
     var cause by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(1) }
 
-    Screen("Organisations", back = false, fab = {
-        ExtendedFloatingActionButton(
-            onClick = { nav.navigate(if (Session.user == null) "login" else "createOrg") },
-            icon = { Icon(Icons.Default.Add, null) },
-            text = { Text("Create") },
-        )
-    }) {
+    Screen("Organisations", back = false) {
         Column {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Chips(listOf("all" to "Discover", "mine" to "My groups"), view) { view = it }
@@ -86,21 +80,6 @@ fun orgFields(org: JSONObject?) = listOf(
     Field("visibility", "Visibility", Kind.SELECT, org?.str("visibility"), visibilities),
 )
 
-@Composable
-fun CreateOrgScreen() {
-    val nav = LocalNav.current
-    Screen("New organisation") {
-        Page {
-            item { Muted("A platform admin reviews new organisations before they appear publicly.") }
-            item {
-                Form(orgFields(null), "Create organisation", "Created. It is now waiting for review.", { nav.popBackStack() }) {
-                    Api.act("createOrganisation", null, form(it))
-                }
-            }
-        }
-    }
-}
-
 fun reportFields() = listOf(
     Field("reason", "Reason", Kind.SELECT, null, listOf("Spam", "Harassment or abuse", "Inappropriate content", "Scam or misleading", "Other").map { it to it }),
     Field("details", "Details (optional)", Kind.LONG),
@@ -133,6 +112,7 @@ fun OrgScreen(slug: String) {
                         Muted(org.strings("causes").joinToString { pretty(it) })
                         Muted(listOfNotNull(org.strOrNull("address"), "${org.int("members")} members").joinToString(" · "))
                         if (org.str("status") != "VERIFIED") Tag("${pretty(org.str("status"))}: not public")
+                        if (org.str("status") == "PENDING") Muted("Please wait: a platform admin is checking your details. Until it is approved, only you and your admins can see it.")
                         if (org.flag("archived")) Tag("Archived")
                     }
                 }
@@ -177,6 +157,7 @@ fun OrgScreen(slug: String) {
                     }
                 }
                 item { Text(org.str("description")) }
+                item { DonationWarning() }
                 org.strOrNull("website")?.let { url -> item { TextButton({ openUrl(context, url) }) { Text(url) } } }
                 items(drives.size) { DriveBar(drives[it]) }
                 item { Title("Upcoming events") }

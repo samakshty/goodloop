@@ -5,9 +5,9 @@
   
 **Live prototype:** https://goodloop-pi.vercel.app  
 **Source code:** https://github.com/Saransh-Jainbu/goodloop (MIT licensed)  
-**Last updated:** 9 December 2026
+**Last updated:** 10 December 2026
 
-> **How to read this report.** GoodLoop is described as it will be at the final evaluation: the **MVP, which is built, deployed and tested**, plus the **organisations platform, which is now implemented** on branch `feat/orgs-integration` (unit-tested, but **not yet verified in a browser or deployed**; see section 8 and `docs/ORGANISATIONS_TESTING.md`). The mid-evaluation numbers in sections 7, 9 and 12 (codebase size, defect log, measurements) describe the MVP as measured on 19 November 2026 and have not been re-measured. The one item still marked Planned is the optional managed real-time chat transport.
+> **How to read this report.** GoodLoop is described as it will be at the final evaluation: the **MVP, which is built, deployed and tested**, plus the **organisations platform and a native Android app, both merged into `main`** (the organisation screens are not yet fully verified in a web browser; see section 8 and `docs/ORGANISATIONS_TESTING.md`). The mid-evaluation numbers in sections 7, 9 and 12 (codebase size, defect log, measurements) describe the MVP as measured on 19 November 2026 and have not been re-measured. The one item still marked Planned is the optional managed real-time chat transport.
 
 ## Report checklist
 
@@ -38,9 +38,9 @@ GoodLoop is a web platform, in the spirit of Luma but built for **social good**,
 **What GoodLoop becomes.** Two layers on one platform:
 
 1. **Discovery and registration (built).** Volunteers browse, search, filter and map events, then register interest. Approved organisers publish and manage events and see who registered. Admins moderate.
-2. **Organisations (built).** Welfare groups create an organisation with a public profile. People join it (openly, by request or by invite). Organisation admins post announcements, members chat in a members-only channel, and events and drives live under the organisation, with goals and volunteer hours. Platform admins verify organisations and moderate content.
+2. **Organisations (built).** Welfare groups register an organisation, which gets a public profile once approved. People join it (openly, by request or by invite). Organisation admins post announcements, members chat in a members-only channel, and events and drives live under the organisation, with goals and volunteer hours. Platform admins verify organisations and moderate content.
 
-**Status at this submission.** Layer 1 is complete, live and tested. Layer 2 is implemented per `docs/PLAN_ORGANISATIONS.md` (phases 0 to 5, 36 issues) with 519 passing unit tests across 25 files. Remaining before release: a browser walkthrough, screenshots, applying the three new migrations to production, and the known gaps in section 8.
+**Status at this submission.** Layer 1 is complete, live and tested. Layer 2 is implemented per `docs/PLAN_ORGANISATIONS.md` (phases 0 to 5, 36 issues), merged and deployed. Since then the interface was redesigned with Hindi accents, privacy features for the DPDP Act 2023 were added, organisations now submit registration details, and a native Android app was released. 560 unit tests pass across 29 files.
 
 > **Scope note.** The cause list in the database is `ENVIRONMENT, EDUCATION, HEALTH, COMMUNITY, ANIMALS, OTHER`. Blood donation maps to HEALTH and food and clothes drives to COMMUNITY. Drive goals (for example "200 units of blood collected") are a separate per-event record (`Drive`, issue #93) rather than new categories.
 
@@ -84,7 +84,7 @@ Organisation roles form a ladder (Member < Moderator < Admin < Owner; a proposed
 
 | ID | Requirement | Phase |
 |---|---|---|
-| FR7 | Any signed-in user can create an organisation; it stays hidden until a platform admin verifies it | 1 |
+| FR7 | An organisation registers with its details (state, district, phone, Darpan ID, sector); it stays hidden until a platform admin verifies it | 1 |
 | FR8 | Public organisation profile and a searchable directory (by cause and location) | 1 |
 | FR9 | Membership: join an open organisation, request to join, or join by invite link; leave; remove and ban members | 1 |
 | FR10 | Organisation roles and member management; transfer ownership; archive | 1 |
@@ -95,6 +95,14 @@ Organisation roles form a ladder (Member < Moderator < Admin < Owner; a proposed
 | FR15 | Platform admin verifies, rejects and suspends organisations; reports queue; audit log; privacy controls | 4 |
 | FR16 | Welfare extras: drives with goals and progress, volunteer hours and attendance, organisation analytics | 5 |
 
+**Added after the organisations platform**
+
+| ID | Requirement | Status |
+|---|---|---|
+| FR17 | Privacy rights under the DPDP Act 2023: notice in English and Hindi, separate consents, export, deletion, nominee, grievance, age gate | Built (gaps listed in `docs/DPDP_COMPLIANCE.md`) |
+| FR18 | Native Android app for volunteers, organisers, organisation admins and platform admins, with phone notifications | Built; notification delivery not yet verified |
+| FR19 | Browser push notifications; donation safety notice | Built |
+
 ### 2.3 Non-functional requirements
 
 | Area | Requirement | Status |
@@ -104,14 +112,14 @@ Organisation roles form a ladder (Member < Moderator < Admin < Owner; a proposed
 | Usability and accessibility | Responsive, mobile first; labelled controls; skip link; reduced motion respected; WCAG AA colour contrast; automated audit with zero findings | Met and measured (section 9) |
 | Performance | Page time to first byte well under 1 second; chat messages appear within about 5 seconds | Met for the MVP (section 12); chat target to be measured |
 | Maintainability | One owner per area, small PRs, CI on every PR, code review | Met |
-| Testability | Unit tests in CI; database-backed permission tests against a separate test branch | 519 unit tests including a table-driven permission matrix; database-backed permission tests still planned |
+| Testability | Unit tests in CI; database-backed permission tests against a separate test branch | 560 unit tests including a table-driven permission matrix; database-backed permission tests still planned |
 | Deployability | `main` deploys automatically; schema changes are committed migrations | Met |
 
 ### 2.4 Design decisions
 
 | Decision | Status |
 |---|---|
-| Any signed-in user can create an organisation, pending admin verification | Agreed (issue #62: project owner and Anousha) |
+| An organisation is registered at sign-up with its details and is hidden until an admin verifies it | Changed on 10 December 2026; replaces the #62 decision that any signed-in user could create one |
 | Join policy is set per organisation: Open, Request to join, or Invite only | Agreed (#62) |
 | One members-only chat channel per organisation; polling transport first | Agreed (#62) |
 | In-app notifications first, email later | Agreed (#62); email built (#95) |
@@ -124,7 +132,7 @@ Organisation roles form a ladder (Member < Moderator < Admin < Owner; a proposed
 | Chapters (parent and child organisations) | Deferred to a later phase |
 
 ### 2.5 Out of scope
-Payments, direct messages, recurring events, ratings, a machine-learning recommender, and native mobile apps.
+Payments, direct messages, recurring events, ratings, a machine-learning recommender, and an iOS app.
 
 ---
 
@@ -165,6 +173,10 @@ flowchart LR
 - **Maps load only in the browser** (Leaflet through `next/dynamic` with SSR off).
 - **Pooled and direct database connections:** the app uses Neon's pooled string, migrations use the direct one.
 
+**Built (Android app)**
+- **No second backend.** `/api/mobile/v1/data` serves what each screen shows behind the same guards as the web pages, and `/api/mobile/v1/action/<name>` runs an allow-list of the website's own Server Actions, so validation and permissions are shared. Writes require an app header that cannot be sent cross-site.
+- **No push service.** The app checks for unread notifications about every 15 minutes.
+
 **Built (organisations)**
 - **One permission layer.** `requireOrgRole(orgId, minRole)`, `requireOrgAction(orgId, action)` and their helpers (`src/lib/org-session.ts`, pure rules in `src/features/organisations/permissions.ts`) are the only place organisation roles are checked, mirroring `requireRole` for platform roles. Server actions never check roles inline, and every cell of the permission matrix (Appendix A) becomes a test.
 - **Chat over polling, behind a small contract.** Vercel serverless functions cannot hold WebSocket connections. The chat uses short polling (every 4 seconds, only while the tab is visible) behind a transport-agnostic contract (`listMessages`, `sendMessage`, `deleteMessage`), so the transport can move to a managed real-time service (Pusher or Ably, **planned, optional**) later without changing the UI.
@@ -194,7 +206,7 @@ flowchart LR
         UC5(View, manage and export registrations)
         UC6(Approve or reject organisers)
         UC7(Remove events; view stats and users)
-        UC8("Create an organisation")
+        UC8("Register an organisation")
         UC9("Browse organisations and join / request / use invite")
         UC10("Manage members, roles, requests, settings")
         UC11("Post announcements; see member feed")
@@ -294,7 +306,7 @@ sequenceDiagram
     actor M as Another user
     participant App as GoodLoop
     participant DB as Neon
-    U->>App: Create organisation (zod-validated)
+    U->>App: Sign up as an organisation (zod-validated)
     App->>DB: Organisation(status=PENDING) + Member(role=OWNER)
     PA->>App: Verify (requireRole ADMIN)
     App->>DB: status = VERIFIED
@@ -592,7 +604,7 @@ erDiagram
 |---|---|---|---|
 | Auth and profile | `src/features/auth`, `src/lib/auth*.ts`, `src/app/me/profile` | Built | Sign-up and login, Auth.js config, JWT with role; edit name and change password |
 | Session helpers | `src/lib/session.ts` | Built | `getCurrentUser()`, `requireRole()`, `requireApprovedOrganiser()` |
-| Route protection | `src/middleware.ts` | Built | Redirects by role for `/admin`, `/organiser`; login required for `/me`, `/feed`, `/notifications`, `/orgs/new` |
+| Route protection | `src/middleware.ts` | Built | Redirects by role for `/admin`, `/organiser`; login required for `/me`, `/feed`, `/notifications` |
 | Admin | `src/features/admin`, `src/app/admin` | Built | Stats, organiser approval, event removal, user search |
 | Discovery | `src/features/discovery`, `src/app/events` | Built | Search, filters, sort, ranking, pagination, event page, calendar download |
 | Events and organiser area | `src/features/events`, `src/app/organiser` | Built | Event CRUD, status, duplicate, dashboard, roster, CSV export (formula-injection safe) |
@@ -607,12 +619,15 @@ erDiagram
 | Chat | `src/features/chat` | Built | Contract, actions, polling UI, moderation, rate limits, unread counts |
 | Platform moderation | `src/features/admin`, `src/features/reports`, `src/features/audit`, `src/features/privacy` | Built | Verify, reject and suspend organisations, reports queue, audit log, account deletion and export |
 | Welfare extras | `src/features/drives`, `src/features/hours`, `src/features/analytics` | Built | Drive goals, attendance and hours with CSV export, organisation analytics |
+| Push notifications | `src/features/push` | Built | Browser Web Push subscriptions and sending |
+| Mobile API | `src/features/mobile`, `src/app/api/mobile/v1` | Built | Data and action routes for the Android app |
+| Android app | `android/` | Built | Kotlin and Jetpack Compose screens, session cookie, maps, 15-minute notification check |
 
 **Route inventory**
 
 | MVP routes | Organisation routes (built) |
 |---|---|
-| `/`, `/events`, `/events/[id]`, `/events/[id]/ics`, `/login`, `/signup`, `/me`, `/me/profile`, `/organiser`, `/organiser/new`, `/organiser/[id]/edit`, `/organiser/[id]/registrations`, `/admin`, `/robots.txt`, `/sitemap.xml`, `/opengraph-image` | `/orgs`, `/orgs/new`, `/orgs/[slug]`, `/orgs/[slug]/{announcements,chat,drives,hours,analytics,audit}`, `/orgs/[slug]/hours/export`, `/orgs/[slug]/manage/{events,members,requests,settings}`, `/invite/[token]`, `/me/organisations`, `/me/privacy`, `/feed`, `/notifications`, `/privacy`, `/admin/reports`, `/admin/audit`, `/api/me/export` |
+| `/`, `/events`, `/events/[id]`, `/events/[id]/ics`, `/login`, `/signup`, `/me`, `/me/profile`, `/organiser`, `/organiser/new`, `/organiser/[id]/edit`, `/organiser/[id]/registrations`, `/admin`, `/robots.txt`, `/sitemap.xml`, `/opengraph-image` | `/orgs`, `/orgs/[slug]`, `/orgs/[slug]/{announcements,chat,drives,hours,analytics,audit}`, `/orgs/[slug]/hours/export`, `/orgs/[slug]/manage/{events,members,requests,settings}`, `/invite/[token]`, `/me/organisations`, `/me/privacy`, `/feed`, `/notifications`, `/privacy`, `/admin/reports`, `/admin/audit`, `/api/me/export` |
 
 **Contracts.** Each area exports fixed signatures (for example `getEvents(filters)`, `rankEvents(events, user)`, `<RegisterButton eventId />`, and in future `requireOrgRole`, `requireOrgAction`) so modules plug together and owners can change internals without breaking others. The ownership table is in `CLAUDE.md` and `.github/CODEOWNERS`.
 
@@ -629,6 +644,7 @@ erDiagram
 | Validation | zod on every Server Action | One schema for runtime validation and types |
 | Maps | Leaflet, react-leaflet, OpenStreetMap | Free, no API key |
 | Testing | Vitest (unit), scripted end-to-end checks, Playwright (screenshots) | See section 9 |
+| Mobile | Kotlin, Jetpack Compose, OkHttp, WorkManager, osmdroid; built and signed in GitHub Actions | Native Android client of the same server |
 | Hosting | Vercel, automatic deploys from `main`, a preview per PR | Zero-ops deployment |
 | CI | GitHub Actions: prisma validate, lint, typecheck, unit tests, build | Blocks a merge on failure |
 | Email | Resend over `fetch` (no SDK), optional via `RESEND_API_KEY` and `EMAIL_FROM` | Isolated behind a small sender contract; logs only when unset |
@@ -636,7 +652,7 @@ erDiagram
 
 **Engineering process.** Branch per task, pull requests into `main` only with squash merge, branch protection (a review, code-owner review and the required CI check), CODEOWNERS per area, a pull request template with a checklist, written code reviews of teammates' PRs, GitHub issues, milestones and a project board. The repository is public under the MIT License. Part of the code was written with AI assistance (documented in `CLAUDE.md`); every change goes through the same review, tests and CI as hand-written code.
 
-**Codebase size:** at 19 November 2026 (MVP): 98 source files, about 5,100 lines of TypeScript and TSX in `src`, 2 migrations, 18 unit tests. After the organisations work: 5 migrations and 519 unit tests in 25 files (file and line counts not re-measured).
+**Codebase size:** at 19 November 2026 (MVP): 98 source files, about 5,100 lines of TypeScript and TSX in `src`, 2 migrations, 18 unit tests. On 10 December 2026: 8 migrations, 560 unit tests in 29 files and about 2,600 lines of Kotlin in the Android app.
 
 ---
 
@@ -655,9 +671,11 @@ The prototype is **live** at https://goodloop-pi.vercel.app, connected to the pr
 | Platform | Responsive layout with mobile menu, accessible navigation, 404, error and loading pages, SEO metadata, sitemap and a share image (9 to 11) |
 | Data | 8 seeded demo events, two migrations applied, rotated demo-account passwords |
 
-**Organisations platform (implemented, not yet deployed).** Organisations with directory, profiles, join policies and invite links; member, request and settings management; announcements, feed and notifications; members-only chat with moderation; verification, reports and audit log; privacy export and deletion; drives, hours and analytics. Full route list and decisions: `docs/PLAN_ORGANISATIONS.md` section 12.
+**Organisations platform (merged and deployed).** Organisations with directory, profiles, join policies and invite links; member, request and settings management; announcements, feed and notifications; members-only chat with moderation; verification, reports and audit log; privacy export and deletion; drives, hours and analytics. Full route list and decisions: `docs/PLAN_ORGANISATIONS.md` section 12.
 
-**Known gaps:** no email opt-out or unsubscribe; no volunteer certificate (hours export is CSV); the organisations screens are unit-tested but not verified in a real browser and have no screenshots yet; the hand-written `safety` migration needs a `prisma migrate dev` drift check on a dev Neon branch; no database-backed permission tests; chat polling load not measured. A manual test checklist is in `docs/ORGANISATIONS_TESTING.md`.
+**Android app (released).** Releases are published on GitHub (2.0.1 or newer; 2.0.0 cannot register organisations). See section 9.7 and `docs/ANDROID_APP.md`.
+
+**Known gaps:** no volunteer certificate (hours export is CSV); the organisation screens are not fully verified in a web browser; the new privacy wording for organisation registration needs legal and translator review; past events are still listed in discovery; no database-backed permission tests; chat polling load not measured. A manual test checklist is in `docs/ORGANISATIONS_TESTING.md`.
 
 ---
 
@@ -709,7 +727,7 @@ The strongest evidence is the authorization bug found in code review of PR #58 a
 
 ### 9.5 Organisations testing: status and plan
 
-**Status:** 519 unit tests in 25 files pass (permission matrix, join and invite rules, status transitions, chat limits, audit entries, notification logic and email sender, privacy rules, drives, hours, analytics, feed). Database-backed and browser tests are not done; use `docs/ORGANISATIONS_TESTING.md`.
+**Status:** 560 unit tests in 29 files pass (permission matrix, join and invite rules, status transitions, chat limits, audit entries, notification logic and email sender, privacy rules, drives, hours, analytics, feed). Database-backed tests and the web browser walkthrough are not done; use `docs/ORGANISATIONS_TESTING.md`.
 
 **Plan:**
 - **Permission matrix tests:** a table-driven test for every role by action cell in Appendix A (15 actions across 7 subjects), run against a dedicated Neon test branch that tests refuse to run against production (#63, #65).
@@ -720,6 +738,13 @@ The strongest evidence is the authorization bug found in code review of PR #58 a
 
 ### 9.6 Not yet tested
 Behaviour on real phones and other browsers, concurrent registrations at the capacity limit (capacity is checked just before inserting, so two simultaneous registrations could exceed it by one), time-zone handling of event times, and keyboard and screen-reader behaviour (only the static audit was done).
+
+### 9.7 Android app
+Checked by hand on an Android emulator with the signed release build: sign-up, login, events, registration, map, groups, announcements, chat, event creation, management, privacy and admin screens. This found and led to fixes for a dialog that stayed open after a denied permission and a map pin that ignored taps. Not verified: background notification delivery and physical phones. The first wrapper release (1.0.0) closed on opening because it had never been run on a device.
+
+![22. Android events](screenshots/22-app-events.png)
+![23. Android map](screenshots/23-app-map.png)
+![24. Android organisation sign-up](screenshots/24-app-org-signup.png)
 
 ---
 
@@ -797,15 +822,15 @@ Measured with `curl` against the live site on 19 November 2026 from one location
 
 | Member | Merged PRs | Main contributions |
 |---|---|---|
-| Saransh | 16 | Setup and deployment, auth and profile, admin, registrations, maps, design system, landing page, seed, tests, SEO, security and accessibility fixes, plan and report |
+| Saransh | 21 | Setup and deployment, auth and profile, admin, registrations, maps, design system, landing page, seed, tests, SEO, security and accessibility fixes, plan and report, organisations platform, DPDP compliance, Android app |
 | Aditya | 3 | Event model, organiser dashboard and forms, event status and duplication, roster and CSV export, security and accessibility fixes (#33, #58, #111) |
-| Anousha | 3 | Discovery UI, search, sort, pagination, event page redesign, calendar download, Recommended sort (#31, #102, #110) |
+| Anousha | 4 | Discovery UI, search, sort, pagination, event page redesign, calendar download, Recommended sort, organisation registration details and donation notice (#31, #102, #110, #121) |
 | Samaksh | 2 | Milestone 2 LaTeX report compilation, evaluation presentation deck, SDG/rubric alignment, and live deployment UAT|
  
 
 ### 13.3 Remaining for the final evaluation
 
-**Organisations status (9 December 2026):** all phases 0 to 5 (#62 to #97) are implemented on `feat/orgs-integration`. What remains is verification and release: browser walkthrough (`docs/ORGANISATIONS_TESTING.md`), screenshots of the new pages, applying the `organisations`, `impact` and `safety` migrations (`prisma migrate deploy`; check `safety` with `migrate dev` on a dev branch first), merging, and the known gaps in section 8. The table and phase plan below are the original plan, kept for reference.
+**Status (10 December 2026):** all phases 0 to 5 (#62 to #97), the redesign, the DPDP work and the Android app are merged into `main`. What remains is the web browser walkthrough (`docs/ORGANISATIONS_TESTING.md`), website screenshots of the newer pages, and the known gaps in section 8. The table and phase plan below are the original plan, kept for reference.
 
 **MVP follow-ups**
 

@@ -10,6 +10,7 @@ import { CAUSE_META } from "@/features/discovery/cause";
 import { OrgCard } from "@/features/organisations/components/OrgCard";
 import { getOrganisationDirectory } from "@/features/organisations/queries";
 import { parseDirectoryParams } from "@/features/organisations/schema";
+import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Organisations",
@@ -20,6 +21,10 @@ export default async function OrgsPage({ searchParams }: { searchParams: Promise
   const p = parseDirectoryParams(await searchParams);
   const { items, total, pageCount } = await getOrganisationDirectory(p);
   const filtered = !!(p.q || p.cause || p.location);
+  // Organisations register at sign-up and wait for approval, so only visitors are offered it.
+  const register = (await getCurrentUser()) ? null : (
+    <Button asChild variant="warm"><Link href="/signup?as=organiser">Register your organisation</Link></Button>
+  );
 
   const href = (page: number) => {
     const qs = new URLSearchParams();
@@ -42,7 +47,7 @@ export default async function OrgsPage({ searchParams }: { searchParams: Promise
           hindi="मिलकर, बेहतर"
           description="Find NGOs, clubs and neighbourhood groups doing good, and volunteer together."
         />
-        <Button asChild variant="warm"><Link href="/orgs/new">Create organisation</Link></Button>
+        {register}
       </header>
 
       <form method="get" action="/orgs" role="search" className="card-elevated grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_12rem_auto]">
@@ -64,8 +69,8 @@ export default async function OrgsPage({ searchParams }: { searchParams: Promise
         <EmptyState
           title={filtered ? "No organisations match your search" : "No organisations yet"}
           hindi="आपका स्वागत है"
-          description={filtered ? "Try a different name, cause or location." : "Be the first to start one for your neighbourhood."}
-          action={<Button asChild variant="warm"><Link href="/orgs/new">Create organisation</Link></Button>}
+          description={filtered ? "Try a different name, cause or location." : "Approved organisations will appear here."}
+          action={register}
         />
       ) : (
         <div className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

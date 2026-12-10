@@ -108,3 +108,7 @@ Warmth, not costume. Use Hindi sparingly (one phrase per page at most), always i
 | आपका स्वागत है | welcome in empty states |
 
 Avoid: festival/religious iconography, saffron as a political signal (we use it as warmth, paired with teal), caricatured accents, Hindi for error messages or legal text. Prefer plain, kind, active English: "You're all set", not "Operation successful".
+
+## Android app
+
+The app (`android/`) uses Material 3 with the same warm primary and teal accents, in light and dark. Colours are set in `Ui.kt` and `res/values*/colors.xml`, not generated from the website tokens, so change both together.

@@ -1,6 +1,6 @@
 # GoodLoop Organisations Platform: Plan
 
-Status: **implemented** on branch `feat/orgs-integration` (phases 0 to 5; see section 12 for decisions made while building and for the known gaps). Tracking issue: #61. Scope was confirmed in #62. Manual test checklist: [ORGANISATIONS_TESTING.md](ORGANISATIONS_TESTING.md).
+Status: **implemented and merged into `main`** (phases 0 to 5; see section 12 for decisions made while building and for the known gaps). Tracking issue: #61. Scope was confirmed in #62. Manual test checklist: [ORGANISATIONS_TESTING.md](ORGANISATIONS_TESTING.md).
 
 ## 1. Vision
 
@@ -19,7 +19,7 @@ GoodLoop grows from "browse volunteering events" into a platform for social-welf
 
 | Question | Assumption |
 |---|---|
-| Who can create an organisation? | Any signed-in user; it stays hidden until a platform admin verifies it |
+| Who can create an organisation? | Someone signing up as an Organisation, with registration details; it stays hidden until a platform admin verifies it (see section 12) |
 | How do people join? | Per organisation: Open, Request to join, or Invite only |
 | Chat scope | One members-only channel per organisation. No direct messages or event chats yet |
 | Notifications | In-app first; email in phase 5 (built: announcements and join decisions, via Resend when configured) |
@@ -351,16 +351,19 @@ Decision: polling now (every 4 s while the tab is visible, exponential back-off 
 - **Existing organisers:** nothing is migrated automatically; `scripts/migrate-organisers-to-orgs.ts` is a dry run unless `--apply` is passed.
 - **Email (#95):** no SDK. `src/features/notifications/email.ts` calls Resend over `fetch` when `RESEND_API_KEY` is set (sender `EMAIL_FROM`, default `GoodLoop <onboarding@resend.dev>`), otherwise it only logs a masked address. Only `ANNOUNCEMENT`, `JOIN_APPROVED` and `JOIN_REJECTED` are emailed, capped at 500 recipients per fan-out, 5 at a time; sending never throws.
 
+- **Registration details** (#121): organisations give state, district, phone, Darpan ID and sector, at sign-up as "Organisation". That is the only way: the `/orgs/new` page and its action were removed, so existing accounts cannot create one. One admin decision on a new organisation also approves or rejects its creator's pending organiser account.
+- **Android app** (#120): the same actions and guards are exposed under `/api/mobile/v1`; see [ANDROID_APP.md](ANDROID_APP.md).
+
 ### Routes
 
 | Area | Routes |
 |---|---|
-| Organisations | `/orgs`, `/orgs/new`, `/orgs/[slug]`, `/orgs/[slug]/announcements`, `/orgs/[slug]/chat`, `/orgs/[slug]/drives`, `/orgs/[slug]/hours`, `/orgs/[slug]/hours/export` (CSV), `/orgs/[slug]/analytics`, `/orgs/[slug]/audit` |
+| Organisations | `/orgs`, `/orgs/[slug]`, `/orgs/[slug]/announcements`, `/orgs/[slug]/chat`, `/orgs/[slug]/drives`, `/orgs/[slug]/hours`, `/orgs/[slug]/hours/export` (CSV), `/orgs/[slug]/analytics`, `/orgs/[slug]/audit` |
 | Org admin | `/orgs/[slug]/manage` (layout), `/orgs/[slug]/manage/members`, `/manage/requests`, `/manage/settings`, `/manage/events` |
 | Invites and people | `/invite/[token]`, `/me/organisations`, `/me/privacy`, `/feed`, `/notifications`, `/privacy`, `/api/me/export` |
 | Platform admin | `/admin` (now includes organisation verification), `/admin/reports`, `/admin/audit` |
 
-Middleware (`src/middleware.ts`) requires login for `/me`, `/feed`, `/notifications` and `/orgs/new`; role checks for everything else happen on the server.
+Middleware (`src/middleware.ts`) requires login for `/me`, `/feed` and `/notifications`; role checks for everything else happen on the server.
 
 ### Audit actions (`src/features/audit/entry.ts`)
 
@@ -375,13 +378,13 @@ Middleware (`src/middleware.ts`) requires login for `/me`, `/feed`, `/notificati
 
 ### Deploying: new migrations
 
-Run `pnpm prisma migrate deploy` (production does this on deploy) to apply `organisations`, `impact` and `safety` after `init` and `event`. Never run `migrate dev` against production.
+Run `pnpm prisma migrate deploy` (production does this on deploy) to apply every committed migration (`organisations`, `impact`, `safety`, `dpdp`, `push` and `org_registration` after `init` and `event`). Never run `migrate dev` against production.
 
 ### Known gaps
 
-- **Email opt-out:** there is no per-user preference or unsubscribe; users cannot turn off the emails for the three emailed notification types.
+- **Email opt-out:** users can withdraw the email consent at `/me/privacy`; there is no unsubscribe link inside the emails.
 - **Volunteer certificate:** not built; hours have a CSV export only.
-- **Not verified in a real browser:** the implementation is covered by unit tests (25 files, 519 tests at the time of writing) but the screens have not been walked through in a browser, and no new screenshots exist yet. Use [ORGANISATIONS_TESTING.md](ORGANISATIONS_TESTING.md).
+- **Not fully verified in a web browser:** the rules are covered by unit tests and several screens have been opened in the Android app on an emulator, but the website walkthrough in [ORGANISATIONS_TESTING.md](ORGANISATIONS_TESTING.md) is still to be done.
 - **Hand-written safety migration:** `20261210000000_safety` was written by hand, not generated. Before relying on it, run `prisma migrate dev` against a dev Neon branch and confirm it reports no drift.
 - **Database-backed permission tests** against a separate Neon test branch are not in place; tests cover the pure rules.
 - **Chat load** with polling has not been measured.

@@ -20,6 +20,7 @@ import { CAUSES, type Cause } from "@/features/events/types";
 import { getFeed } from "@/features/feed/queries";
 import { getEventRoster, getMyHours, getOrgPastEvents } from "@/features/hours/queries";
 import { getUnreadCount, listNotifications } from "@/features/notifications/data";
+import { SECTORS, STATES } from "@/features/organisations/registration";
 import { getManageContext } from "@/features/organisations/manage/context";
 import { listMembers, listOrgEvents, listPendingRequests } from "@/features/organisations/manage/queries";
 import { memberControls } from "@/features/organisations/manage/rules";
@@ -286,6 +287,8 @@ export async function readData(path: string[], q: URLSearchParams): Promise<unkn
         account: label("ACCOUNT"),
         email: label("EMAIL_NOTIFICATIONS"),
         visibility: label("MEMBER_VISIBILITY"),
+        states: STATES,
+        sectors: SECTORS,
       };
     }
     case "me":

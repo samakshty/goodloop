@@ -1,19 +1,19 @@
 # Organisations: manual test checklist
 
-Automated tests cover the pure rules (`pnpm test`: permission matrix, join and invite rules, chat limits, status transitions, audit entries, notifications, drives, hours, analytics, feed). This checklist covers what they cannot: the screens, run in a real browser. Nothing here has been walked through in a browser yet.
+Automated tests cover the pure rules (`pnpm test`: permission matrix, join and invite rules, chat limits, status transitions, audit entries, notifications, drives, hours, analytics, feed). This checklist covers what they cannot: the screens, run in a real browser. The boxes below have not been walked through in a web browser. Several of the same flows (creating announcements and chat, management screens, admin verification list) have been opened in the Android app on an emulator.
 
 ## Setup
 
 1. Use your own Neon dev branch, never production. `pnpm install`, copy `.env.example` to `.env`.
-2. `pnpm prisma migrate deploy` (applies `init`, `event`, `organisations`, `impact`, `safety`), then `pnpm db:seed`.
+2. `pnpm prisma migrate deploy` (applies all committed migrations), then `pnpm db:seed`.
 3. Optional email: set `RESEND_API_KEY` and `EMAIL_FROM`. Without them, emails are only logged in the server console.
 4. Prepare accounts: platform admin (seeded), a user "Owner", and two or three other users (A, B, C) in separate browser profiles.
 
 ## Checklist
 
 **Organisations and verification**
-- [ ] Owner creates an organisation at `/orgs/new`; it does not appear in `/orgs` while PENDING.
-- [ ] Platform admin verifies it in `/admin`; Owner gets a notification; it now appears in the directory (search and filters work).
+- [ ] Owner registers an organisation (sign-up as Organisation; there is no other way, and `/orgs/new` no longer exists); state, district, phone, Darpan ID and sector are required and validated; it does not appear in `/orgs` while PENDING.
+- [ ] Platform admin sees the registration details in `/admin` and verifies it; the creator's organiser account is approved by the same decision; Owner gets a notification; it now appears in the directory (search and filters work).
 - [ ] Reject and suspend require a reason; the owner sees it; a suspended org cannot post, join or create events.
 
 **Membership**
@@ -52,8 +52,8 @@ Automated tests cover the pure rules (`pnpm test`: permission matrix, join and i
 
 ## Known gaps
 
-- No email opt-out or unsubscribe for the emailed notification types.
+- No unsubscribe link inside emails (the email consent can be withdrawn at `/me/privacy`).
 - No volunteer certificate (hours export is CSV only).
-- Not verified in a browser; no screenshots of the new pages yet (issue #97 asks for them).
+- Not verified in a web browser; no website screenshots of the organisation pages yet (issue #97 asks for them).
 - `prisma/schema/migrations/20261210000000_safety` was written by hand. Run `prisma migrate dev` against a dev Neon branch and confirm there is no drift before trusting it.
 - No database-backed permission tests; chat polling load not measured.

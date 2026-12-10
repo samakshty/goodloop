@@ -12,7 +12,6 @@ import { removeDrive, saveDriveGoal, updateCollected } from "@/features/drives/a
 import { createEvent, declineRegistration, deleteEvent, duplicateEvent, setEventStatus, updateEvent } from "@/features/events/actions";
 import { recordAttendance } from "@/features/hours/actions";
 import { markAllNotificationsRead, markNotificationRead } from "@/features/notifications/actions";
-import { createOrganisation } from "@/features/organisations/actions/create";
 import { acceptInvite, createInvite, revokeInvite } from "@/features/organisations/actions/invites";
 import { cancelRequest, joinOrganisation, leaveOrganisation, requestToJoin } from "@/features/organisations/actions/membership";
 import {
@@ -47,7 +46,7 @@ const SIGNED_IN: Record<string, Action> = {
   createEvent, declineRegistration, deleteEvent, duplicateEvent, setEventStatus, updateEvent,
   recordAttendance,
   markAllNotificationsRead, markNotificationRead,
-  createOrganisation, acceptInvite, createInvite, revokeInvite,
+  acceptInvite, createInvite, revokeInvite,
   cancelRequest, joinOrganisation, leaveOrganisation, requestToJoin,
   approveRequest, archiveOrganisation, banMember, changeMemberRole, denyRequest, removeMember, transferOwnership, unbanMember, updateOrgSettings,
   deleteMyAccount, removeNominee, saveNominee, setConsent, setHiddenFromList,
@@ -56,7 +55,7 @@ const SIGNED_IN: Record<string, Action> = {
 };
 
 /** These finish by redirecting when they succeed. For every other action a redirect to "/" means "not allowed". */
-const REDIRECTS_ON_SUCCESS = new Set(["loginAction", "signupAction", "deleteMyAccount", "createEvent", "updateEvent", "duplicateEvent", "deleteEvent", "createOrganisation"]);
+const REDIRECTS_ON_SUCCESS = new Set(["loginAction", "signupAction", "deleteMyAccount", "createEvent", "updateEvent", "duplicateEvent", "deleteEvent"]);
 
 export async function POST(request: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
