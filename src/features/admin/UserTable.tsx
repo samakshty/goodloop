@@ -1,49 +1,44 @@
 import { format } from "date-fns";
+import { StatusBadge, TableWrap, tableStyles } from "@/components/dashboard";
 import type { getUsers } from "./queries";
 
 type User = Awaited<ReturnType<typeof getUsers>>[number];
 
-const roleStyle: Record<string, string> = {
-  ADMIN: "bg-purple-100 text-purple-800",
-  ORGANISER: "bg-blue-100 text-blue-800",
-  USER: "bg-muted text-muted-foreground",
-};
-
 export function UserTable({ users, query }: { users: User[]; query?: string }) {
   if (users.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">
         {query ? `No users match "${query}".` : "No users yet."}
       </p>
     );
   }
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted text-left">
+    <TableWrap label="Users">
+      <table className={tableStyles.table}>
+        <thead className={tableStyles.thead}>
           <tr>
-            <th scope="col" className="p-3">Name</th>
-            <th scope="col" className="p-3">Email</th>
-            <th scope="col" className="p-3">Role</th>
-            <th scope="col" className="p-3">Joined</th>
+            <th scope="col" className={tableStyles.th}>Name</th>
+            <th scope="col" className={tableStyles.th}>Email</th>
+            <th scope="col" className={tableStyles.th}>Role</th>
+            <th scope="col" className={tableStyles.th}>Joined</th>
           </tr>
         </thead>
         <tbody>
           {users.map((u) => (
-            <tr key={u.id} className="border-t">
-              <td className="p-3">{u.name ?? "-"}</td>
-              <td className="p-3">{u.email}</td>
-              <td className="p-3">
-                <span className={`rounded px-2 py-0.5 text-xs font-medium ${roleStyle[u.role]}`}>{u.role}</span>
+            <tr key={u.id} className={tableStyles.tr}>
+              <td className={tableStyles.td}>{u.name ?? "-"}</td>
+              <td className={tableStyles.td}>{u.email}</td>
+              <td className={tableStyles.td}>
+                <StatusBadge status={u.role} />
                 {u.role === "ORGANISER" && (
                   <span className="ml-2 text-xs text-muted-foreground">{u.organiserStatus.toLowerCase()}</span>
                 )}
               </td>
-              <td className="p-3 text-muted-foreground">{format(u.createdAt, "d MMM yyyy")}</td>
+              <td className={`${tableStyles.td} text-muted-foreground`}>{format(u.createdAt, "d MMM yyyy")}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

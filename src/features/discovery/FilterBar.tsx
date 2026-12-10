@@ -1,8 +1,10 @@
 "use client";
 // OWNER: Anousha. Search, filter and sort bar bound to URL search params
 // (q, cause, from, to, location, sort). Changing anything resets pagination.
+// On mobile the secondary filters live in a bottom sheet; on lg+ they sit inline.
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,19 +15,41 @@ const FILTER_KEYS = ["q", "cause", "from", "to", "location", "sort"] as const;
 type Key = (typeof FILTER_KEYS)[number];
 
 const selectClass =
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-10 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm transition-shadow focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/25 focus-visible:border-ring";
 
 export function FilterBar() {
   const router = useRouter();
   const params = useSearchParams();
   const [q, setQ] = useState(params.get("q") ?? "");
   const [location, setLocation] = useState(params.get("location") ?? "");
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   // Keep the text boxes in sync when params change externally (Clear filters, back button).
   useEffect(() => {
     setQ(params.get("q") ?? "");
     setLocation(params.get("location") ?? "");
   }, [params]);
+
+  // Sheet: Escape closes, focus moves in, page scroll locks while open (mobile only matters).
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    if (window.matchMedia("(max-width: 1023px)").matches) document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
 
   function update(changes: Partial<Record<Key, string>>) {
     const next = new URLSearchParams(params.toString());
@@ -46,54 +70,121 @@ export function FilterBar() {
   };
 
   const hasFilters = FILTER_KEYS.some((k) => params.get(k));
+  const activeCount = FILTER_KEYS.filter((k) => k !== "q" && params.get(k)).length;
 
   return (
     <form
       role="search"
-      className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end"
+      aria-label="Search and filter events"
+      className="rounded-2xl border bg-card p-3 shadow-soft sm:p-4"
       onSubmit={(e) => {
         e.preventDefault();
         commitText();
+        setOpen(false);
       }}
     >
-      <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
-        <Label htmlFor="q">Search</Label>
-        <Input id="q" type="search" placeholder="Title or description" value={q} onChange={(e) => setQ(e.target.value)} onBlur={commitText} />
+      <div className="flex items-end gap-2">
+        <div className="relative min-w-0 flex-1 space-y-1.5">
+          <Label htmlFor="q" className="sr-only lg:not-sr-only">
+            Search
+          </Label>
+          <Search className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 text-muted-foreground" aria-hidden />
+          <Input id="q" type="search" className="pl-9" placeholder="Search blood camps, clean-ups, teaching…" value={q} onChange={(e) => setQ(e.target.value)} onBlur={commitText} />
+        </div>
+        <Button
+          ref={toggleRef}
+          type="button"
+          variant="outline"
+          className="lg:hidden"
+          aria-expanded={open}
+          aria-controls="filter-panel"
+          onClick={() => setOpen(true)}
+        >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden />
+          Filters
+          {activeCount > 0 && (
+            <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground">{activeCount}</span>
+          )}
+        </Button>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="cause">Cause</Label>
-        <select id="cause" value={params.get("cause") ?? ""} onChange={(e) => update({ cause: e.target.value })} className={selectClass}>
-          <option value="">All causes</option>
-          {CAUSES.map((c) => (
-            <option key={c} value={c}>
-              {causeLabel(c)}
-            </option>
-          ))}
-        </select>
+
+      {open && <div aria-hidden className="fixed inset-0 z-40 bg-foreground/40 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} />}
+
+      <div
+        id="filter-panel"
+        role={open ? "dialog" : undefined}
+        aria-label={open ? "Filters" : undefined}
+        aria-modal={open ? true : undefined}
+        className={
+          open
+            ? "fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-3xl border-t bg-card p-5 pb-8 shadow-lift motion-safe:animate-in-up lg:static lg:z-auto lg:max-h-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-0 lg:shadow-none"
+            : "hidden lg:mt-3 lg:block"
+        }
+      >
+        <div className="mb-4 flex items-center justify-between lg:hidden">
+          <h2 className="font-heading text-lg font-semibold">Filters</h2>
+          <Button
+            ref={closeRef}
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Close filters"
+            onClick={() => {
+              setOpen(false);
+              toggleRef.current?.focus();
+            }}
+          >
+            <X className="h-5 w-5" aria-hidden />
+          </Button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+          <div className="space-y-1.5">
+            <Label htmlFor="cause">Cause</Label>
+            <select id="cause" value={params.get("cause") ?? ""} onChange={(e) => update({ cause: e.target.value })} className={selectClass}>
+              <option value="">All causes</option>
+              {CAUSES.map((c) => (
+                <option key={c} value={c}>
+                  {causeLabel(c)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="location">Location</Label>
+            <Input id="location" placeholder="e.g. Pune" value={location} onChange={(e) => setLocation(e.target.value)} onBlur={commitText} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="from">From</Label>
+            <Input id="from" type="date" value={params.get("from") ?? ""} onChange={(e) => update({ from: e.target.value })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="to">To</Label>
+            <Input id="to" type="date" value={params.get("to") ?? ""} onChange={(e) => update({ to: e.target.value })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sort">Sort by</Label>
+            <select id="sort" value={params.get("sort") ?? "soonest"} onChange={(e) => update({ sort: e.target.value === "soonest" ? "" : e.target.value })} className={selectClass}>
+              <option value="soonest">Soonest first</option>
+              <option value="newest">Newest listings</option>
+              <option value="recommended">Recommended</option>
+            </select>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={!hasFilters}
+            onClick={() => {
+              router.push("/events");
+              setOpen(false);
+            }}
+          >
+            Clear filters
+          </Button>
+        </div>
+        <Button type="button" variant="warm" className="mt-5 w-full lg:hidden" onClick={() => setOpen(false)}>
+          Show results
+        </Button>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="location">Location</Label>
-        <Input id="location" placeholder="e.g. Leeds" value={location} onChange={(e) => setLocation(e.target.value)} onBlur={commitText} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="from">From</Label>
-        <Input id="from" type="date" value={params.get("from") ?? ""} onChange={(e) => update({ from: e.target.value })} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="to">To</Label>
-        <Input id="to" type="date" value={params.get("to") ?? ""} onChange={(e) => update({ to: e.target.value })} />
-      </div>
-      <div className="space-y-1.5 lg:col-span-2">
-        <Label htmlFor="sort">Sort by</Label>
-        <select id="sort" value={params.get("sort") ?? "soonest"} onChange={(e) => update({ sort: e.target.value === "soonest" ? "" : e.target.value })} className={selectClass}>
-          <option value="soonest">Soonest first</option>
-          <option value="newest">Newest listings</option>
-          <option value="recommended">Recommended</option>
-        </select>
-      </div>
-      <Button type="button" variant="outline" className="lg:col-start-6" disabled={!hasFilters} onClick={() => router.push("/events")}>
-        Clear filters
-      </Button>
     </form>
   );
 }

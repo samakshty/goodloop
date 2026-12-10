@@ -20,7 +20,19 @@ export const USER_REFERENCES: Record<string, UserRefHandling> = {
   "Report.reporter": "cascade",
   "AuditLog.actor": "setnull",
   "Attendance.recordedBy": "setnull",
+  "ConsentRecord.user": "cascade", // consent history goes with the account (retention exception: none; see DPDP doc)
+  "Grievance.user": "setnull", // the complaint record is kept for its retention period, unlinked from the account
+  "Nominee.user": "cascade",
 };
+
+/** Shown before deletion and in the Privacy Notice (s.12 erasure, s.8(7)): what is NOT erased and why. */
+export const ERASURE_RETENTION_NOTES = [
+  "Chat messages you wrote stay in the organisation's chat but are shown as \"Deleted user\" and are no longer linked to you.",
+  "Moderation and security audit entries are kept for at least one year, as the law requires for logs; they are unlinked from your account.",
+  "A grievance you filed is kept, unlinked from your account, until three years after it is resolved.",
+  "Backups held by our database provider are overwritten on their normal cycle.",
+  "Anything we must keep to comply with a law or a court order.",
+] as const;
 
 export const DELETED_USER_EMAIL = "deleted-user@goodloop.invalid";
 export const DELETED_USER_NAME = "Deleted user";
@@ -53,7 +65,10 @@ export function visibleMembers<T extends Member>(members: T[], v: { viewerId?: s
 }
 
 export type ExportInput = {
-  user: { id: string; name: string | null; email: string; role: string; createdAt: Date; [k: string]: unknown };
+  user: { id: string; name: string | null; email: string; role: string; createdAt: Date; ageConfirmedAt?: Date | null; lastActiveAt?: Date | null; [k: string]: unknown };
+  consents?: { purpose: string; version: string; grantedAt: Date; withdrawnAt: Date | null }[];
+  nominee?: { name: string; email: string; relationship: string } | null;
+  grievances?: { id: string; createdAt: Date; category: string; message: string; status: string; dueAt: Date; resolution: string | null }[];
   registrations: { createdAt: Date; event: { id: string; title: string; startsAt: Date } }[];
   memberships: { role: string; status: string; hiddenFromList: boolean; joinedAt: Date; organisation: { name: string; slug: string } }[];
   messages: { createdAt: Date; body: string; deletedAt: Date | null; organisation: { name: string } }[];
@@ -64,9 +79,26 @@ export type ExportInput = {
 /** Shapes the JSON download. Picks fields explicitly so passwordHash and tokens can never leak. */
 export function buildDataExport(d: ExportInput, now = new Date()) {
   const { id, name, email, role, createdAt } = d.user;
+  const consents = d.consents ?? [];
   return {
     exportedAt: now.toISOString(),
-    account: { id, name, email, role, createdAt },
+    // s.11 summary of what we hold and why, so the file is useful without reading the policy.
+    summary: {
+      purposes: ["Run your account", "Run volunteering events, memberships and chat", "Moderation and security", "Optional: email notifications", "Optional: show your name in member lists"],
+      counts: {
+        registrations: d.registrations.length,
+        organisations: d.memberships.length,
+        chatMessages: d.messages.length,
+        reportsFiled: d.reports.length,
+        notifications: d.notifications.length,
+        grievances: (d.grievances ?? []).length,
+      },
+      processors: ["Vercel (hosting)", "Neon (database)", "Resend (email, only if you opted in)"],
+    },
+    account: { id, name, email, role, createdAt, ageConfirmedAt: d.user.ageConfirmedAt ?? null, lastActiveAt: d.user.lastActiveAt ?? null },
+    consents: consents.map((c) => ({ purpose: c.purpose, noticeVersion: c.version, grantedAt: c.grantedAt, withdrawnAt: c.withdrawnAt })),
+    nominee: d.nominee ? { name: d.nominee.name, email: d.nominee.email, relationship: d.nominee.relationship } : null,
+    grievances: (d.grievances ?? []).map((g) => ({ id: g.id, filedAt: g.createdAt, category: g.category, message: g.message, status: g.status, respondBy: g.dueAt, resolution: g.resolution })),
     registrations: d.registrations.map((r) => ({ event: r.event.title, eventId: r.event.id, startsAt: r.event.startsAt, registeredAt: r.createdAt })),
     organisations: d.memberships.map((m) => ({ organisation: m.organisation.name, slug: m.organisation.slug, role: m.role, status: m.status, hiddenFromList: m.hiddenFromList, joinedAt: m.joinedAt })),
     chatMessages: d.messages.map((m) => ({ organisation: m.organisation.name, body: m.deletedAt ? null : m.body, sentAt: m.createdAt, removed: !!m.deletedAt })),

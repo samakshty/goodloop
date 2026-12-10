@@ -1,6 +1,7 @@
 // /orgs/[slug]/drives: org admins set goals and update collected amounts for the organisation's events.
 import Link from "next/link";
 import { format } from "date-fns";
+import { EmptyState } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -21,27 +22,25 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <div className="space-y-6">
       <div>
-        <Link href={`/orgs/${org.slug}`} className="text-sm text-muted-foreground hover:underline">
+        <Link href={`/orgs/${org.slug}`} className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-foreground">
           &larr; {org.name}
         </Link>
-        <h1 className="font-heading text-2xl font-semibold">Drives and goals</h1>
+        <h1 className="text-h2">Drives and goals</h1>
         <p className="text-sm text-muted-foreground">
           Set a goal such as 200 units of blood or 500 meals, then update the collected amount. Progress is public.
         </p>
       </div>
 
       {events.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          This organisation has no events yet. Create an event under the organisation first.
-        </p>
+        <EmptyState title="No events yet" description="Create an event under the organisation first, then set a goal for it here." />
       ) : (
         <ul className="grid gap-4">
           {events.map((e) => (
             <li key={e.id}>
-              <Card>
-                <CardContent className="space-y-4 pt-6">
+              <Card variant="elevated">
+                <CardContent className="space-y-4 p-5 sm:p-6">
                   <div>
-                    <Link href={`/events/${e.id}`} className="font-semibold hover:underline">
+                    <Link href={`/events/${e.id}`} className="font-heading text-lg font-semibold hover:text-primary hover:underline">
                       {e.title}
                     </Link>
                     <p className="text-sm text-muted-foreground">
@@ -58,7 +57,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                         id={`kind-${e.id}`}
                         name="kind"
                         defaultValue={e.drive?.kind ?? "BLOOD"}
-                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                        className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/20"
                       >
                         {DRIVE_KINDS.map((k) => (
                           <option key={k} value={k}>

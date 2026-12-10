@@ -7,7 +7,10 @@ import { format } from "date-fns";
 import { BadgeCheck, CalendarDays, Globe, MapPin, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CauseBadge } from "@/features/discovery/cause";
+import { CauseBadge, EmptyState } from "@/components/brand";
+import { CAUSE_META } from "@/features/discovery/cause";
+import { brandCause } from "@/features/organisations/cause-theme";
+import { OrgBanner } from "@/features/organisations/components/OrgBanner";
 import type { Cause } from "@/features/events/types";
 import { OrgAvatar } from "@/features/organisations/components/OrgCard";
 import { JoinPanel } from "@/features/organisations/components/JoinPanel";
@@ -74,7 +77,7 @@ export default async function OrgProfilePage({
   return (
     <div className="space-y-6">
       {hidden && (isAdmin || isPlatformAdmin) && (
-        <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <div role="status" className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-foreground">
           {org.status === "PENDING" && (
             <>
               <p className="font-semibold">{sp.created ? "Organisation created!" : "Pending verification"}</p>
@@ -90,51 +93,56 @@ export default async function OrgProfilePage({
         </div>
       )}
 
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <OrgAvatar name={org.name} logoUrl={org.logoUrl} className="h-20 w-20 shrink-0 text-2xl" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="break-words text-2xl font-semibold">{org.name}</h1>
-            {access.listed && !org.archivedAt && (
-              <Badge variant="success"><BadgeCheck className="mr-1 h-3.5 w-3.5" aria-hidden /> Verified</Badge>
-            )}
-            {org.visibility === "PRIVATE" && <Badge variant="secondary">Private</Badge>}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {org.causes.map((c) => <CauseBadge key={c} cause={c as Cause} />)}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            {org.address && <span className="flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden /> {org.address}</span>}
-            <span className="flex items-center gap-1"><Users className="h-4 w-4" aria-hidden /> {members} {members === 1 ? "member" : "members"}</span>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2 sm:items-end">
-          <JoinPanel organisationId={org.id} state={state} loginHref={`/login?callbackUrl=/orgs/${org.slug}`} />
-          {chatOpen && user && <ChatLink slug={org.slug} orgId={org.id} userId={user.id} />}
-          {user && <ReportButton targetType="ORGANISATION" targetId={org.id} label="Report organisation" />}
-          {isAdmin && (
-            <div className="flex flex-wrap gap-2 sm:justify-end">
-              <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/manage`}>Manage</Link></Button>
-              <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/drives`}>Drives</Link></Button>
-              <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/hours`}>Hours</Link></Button>
-              <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/analytics`}>Analytics</Link></Button>
-              {activeRole === "OWNER" && (
-                <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/audit`}>Audit log</Link></Button>
+      <header className="card-elevated overflow-hidden">
+        <OrgBanner causes={org.causes} className="h-32 sm:h-44" />
+        <div className="grid gap-5 px-5 pb-6 sm:px-8 lg:grid-cols-[1fr_auto]">
+          <div className="min-w-0 space-y-3">
+            <OrgAvatar name={org.name} logoUrl={org.logoUrl} cause={org.causes[0]} className="-mt-10 h-20 w-20 text-3xl shadow-lift ring-4 ring-card sm:-mt-12 sm:h-24 sm:w-24" />
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-h2 break-words">{org.name}</h1>
+              {access.listed && !org.archivedAt && (
+                <Badge variant="success"><BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Verified</Badge>
               )}
+              {org.visibility === "PRIVATE" && <Badge variant="secondary">Private</Badge>}
             </div>
-          )}
+            <div className="flex flex-wrap gap-1.5">
+              {org.causes.map((c) => <CauseBadge key={c} cause={brandCause(c)} label={CAUSE_META[c as Cause]?.label} />)}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
+              {org.address && <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden /> {org.address}</span>}
+              <span className="flex items-center gap-1.5 font-medium text-foreground"><Users className="h-4 w-4 text-peacock" aria-hidden /> {members} {members === 1 ? "member" : "members"}</span>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 lg:w-72 lg:pt-5">
+            <div className="rounded-2xl border bg-accent/40 p-4">
+              <JoinPanel organisationId={org.id} state={state} loginHref={`/login?callbackUrl=/orgs/${org.slug}`} />
+              {chatOpen && user && <div className="mt-3 border-t pt-3"><ChatLink slug={org.slug} orgId={org.id} userId={user.id} /></div>}
+            </div>
+            {user && <ReportButton targetType="ORGANISATION" targetId={org.id} label="Report organisation" />}
+            {isAdmin && (
+              <div className="flex flex-wrap gap-2">
+                <Button asChild variant="soft" size="sm"><Link href={`/orgs/${org.slug}/manage`}>Manage</Link></Button>
+                <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/drives`}>Drives</Link></Button>
+                <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/hours`}>Hours</Link></Button>
+                <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/analytics`}>Analytics</Link></Button>
+                {activeRole === "OWNER" && (
+                  <Button asChild variant="outline" size="sm"><Link href={`/orgs/${org.slug}/audit`}>Audit log</Link></Button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      <nav aria-label="Organisation sections" className="flex gap-1 overflow-x-auto border-b">
+      <nav aria-label="Organisation sections" className="-mx-1 flex gap-1 overflow-x-auto border-b px-1">
         {TABS.map(([key, label]) => (
           <Link
             key={key}
             href={key === "about" ? `/orgs/${org.slug}` : `/orgs/${org.slug}?tab=${key}`}
             aria-current={tab === key ? "page" : undefined}
             className={cn(
-              "-mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium",
-              tab === key ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+              "-mb-px inline-flex min-h-11 items-center whitespace-nowrap rounded-t-lg border-b-2 px-4 text-sm font-semibold transition-colors",
+              tab === key ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             {label}
@@ -143,28 +151,34 @@ export default async function OrgProfilePage({
       </nav>
 
       {tab === "about" && (
-        <section className="space-y-4">
-          <p className="whitespace-pre-line break-words">{org.description}</p>
+        <section className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+          <div className="space-y-4">
+          <h2 className="text-h3">Our story</h2>
+          <p className="whitespace-pre-line break-words text-base leading-relaxed">{org.description}</p>
           {org.website && (
-            <a href={org.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-sm text-primary underline">
+            <a href={org.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4">
               <Globe className="h-4 w-4" aria-hidden /> {org.website}
             </a>
           )}
-          {members === 0 ? (
-            <p className="text-sm text-muted-foreground">No members yet.</p>
-          ) : (
-            <div className="space-y-2">
-              <h2 className="text-lg font-semibold">Members</h2>
+          </div>
+          <aside className="card-soft h-fit space-y-3 p-5" aria-label="Members">
+            <h2 className="text-h3">Members</h2>
+            {members === 0 ? (
+              <p className="text-sm text-muted-foreground">No members yet. Be the first to join.</p>
+            ) : (
               <ul className="flex flex-wrap gap-2 text-sm">
                 {shownMembers.map((m) => (
-                  <li key={m.userId} className="rounded-full border px-3 py-1">
+                  <li key={m.userId} className="flex items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3">
+                    <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
+                      {(m.user.name ?? "M").trim().charAt(0).toUpperCase()}
+                    </span>
                     {m.user.name ?? "Member"}
-                    {m.role !== "MEMBER" && <span className="ml-1 text-xs text-muted-foreground">{m.role.toLowerCase()}</span>}
+                    {m.role !== "MEMBER" && <span className="text-xs text-muted-foreground">{m.role.toLowerCase()}</span>}
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
+            )}
+          </aside>
         </section>
       )}
 
@@ -181,15 +195,13 @@ export default async function OrgProfilePage({
 
       {tab === "events" &&
         (events.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            No upcoming events from this organisation yet.
-          </div>
+          <EmptyState title="No upcoming events yet" description="Check back soon, or join to hear first." />
         ) : (
-          <ul className="divide-y rounded-lg border">
+          <ul className="grid gap-3">
             {events.map((e) => (
               <li key={e.id}>
-                <Link href={`/events/${e.id}`} className="flex flex-col gap-1 p-4 hover:bg-accent sm:flex-row sm:items-center sm:justify-between">
-                  <span className="font-medium">{e.title}</span>
+                <Link href={`/events/${e.id}`} className="card-elevated hover-lift flex flex-col gap-1 p-4 focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-heading text-lg font-semibold">{e.title}</span>
                   <span className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1"><CalendarDays className="h-4 w-4" aria-hidden /> {format(e.startsAt, "EEE d MMM, h:mm a")}</span>
                     <span className="flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden /> {e.address}</span>
@@ -203,13 +215,15 @@ export default async function OrgProfilePage({
       {tab === "announcements" && <OrgAnnouncements orgId={org.id} page={parsePage(sp.page)} />}
       {tab === "chat" &&
         (chatOpen && user ? (
-          <div className="rounded-lg border p-8 text-center">
+          <div className="card-warm p-8 text-center">
+            <p className="mb-2 font-heading text-lg font-semibold">The community chat is open</p>
             <ChatLink slug={org.slug} orgId={org.id} userId={user.id} />
           </div>
         ) : (
-          <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            {activeRole ? "Chat is not available for this organisation right now." : "Chat is for members only. Join to take part."}
-          </div>
+          <EmptyState
+            title={activeRole ? "Chat is not available right now" : "Chat is for members"}
+            description={activeRole ? undefined : "Join this organisation to chat with fellow volunteers."}
+          />
         ))}
     </div>
   );

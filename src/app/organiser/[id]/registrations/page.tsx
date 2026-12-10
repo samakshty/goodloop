@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CauseBadge, causeFromText, EmptyState } from "@/components/brand";
+import { TableWrap, tableStyles } from "@/components/dashboard";
 import { DeclineRegistrationButton } from "@/features/events/DeclineRegistrationButton";
 import { ExportCsvButton } from "@/features/events/ExportCsvButton";
 import { requireEventManager } from "@/features/events/guard";
@@ -37,24 +39,22 @@ export default async function EventRegistrationsPage({
     <div className="space-y-6">
       <Link
         href="/organiser"
-        className="flex items-center gap-2 text-sm text-muted-foreground hover:underline"
+        className="inline-flex min-h-8 items-center gap-2 text-sm text-muted-foreground hover:text-foreground hover:underline"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden />
         Back to Dashboard
       </Link>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="inline-block rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
-            {event.cause}
-          </span>
-          <h1 className="text-2xl font-bold tracking-tight">{event.title}</h1>
+          <CauseBadge cause={causeFromText(event.cause)} label={event.cause} />
+          <h1 className="mt-1 text-h2 break-words">{event.title}</h1>
           <p className="text-sm text-muted-foreground">
             Volunteer roster and registration management
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ExportCsvButton
             eventTitle={event.title}
             registrations={registrations}
@@ -109,68 +109,76 @@ export default async function EventRegistrationsPage({
       {/* Registrations List */}
       <section aria-labelledby="registrations-heading" className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 id="registrations-heading" className="text-lg font-semibold">
+          <h2 id="registrations-heading" className="text-h3">
             Registered Volunteers ({registrations.length})
           </h2>
         </div>
 
         {registrations.length === 0 ? (
-          <Card className="p-10 text-center">
-            <Users className="mx-auto h-10 w-10 text-muted-foreground/40" />
-            <h3 className="mt-3 text-base font-semibold">No volunteers registered yet</h3>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-              Volunteers who sign up for this opportunity will appear here in your roster.
-            </p>
-            <div className="mt-5 flex justify-center gap-3">
-              <Link href={`/events/${event.id}`} target="_blank">
-                <Button size="sm" variant="outline" className="flex items-center gap-1.5">
-                  <Share2 className="h-3.5 w-3.5" />
-                  View Public Listing
-                </Button>
-              </Link>
-            </div>
-          </Card>
+          <EmptyState
+            title="No volunteers registered yet"
+            description="Volunteers who sign up for this opportunity will appear here in your roster."
+            action={
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/events/${event.id}`} target="_blank"><Share2 className="h-3.5 w-3.5" aria-hidden />View Public Listing</Link>
+              </Button>
+            }
+          />
         ) : (
-          <div className="overflow-x-auto rounded-lg border bg-card">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b bg-muted/50 font-medium text-muted-foreground">
-                <tr>
-                  <th className="p-3">Volunteer</th>
-                  <th className="p-3">Email Address</th>
-                  <th className="p-3">Registered On</th>
-                  <th className="p-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {registrations.map((reg) => (
-                  <tr key={reg.id} className="hover:bg-muted/30">
-                    <td className="p-3 font-medium">
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" aria-hidden />
-                        <span>{reg.userName ?? "Anonymous"}</span>
-                      </div>
-                    </td>
-                    <td className="p-3 text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-muted-foreground" aria-hidden />
-                        <span>{reg.userEmail}</span>
-                      </div>
-                    </td>
-                    <td className="p-3 text-muted-foreground">
-                      {format(reg.createdAt, "dd MMM yyyy, HH:mm")}
-                    </td>
-                    <td className="p-3 text-right">
-                      <DeclineRegistrationButton
-                        eventId={event.id}
-                        registrationId={reg.id}
-                        volunteerName={reg.userName}
-                      />
-                    </td>
+          <>
+            <ul className="space-y-3 md:hidden">
+              {registrations.map((reg) => (
+                <li key={reg.id} className="space-y-2 rounded-2xl border bg-card p-4 shadow-soft">
+                  <p className="flex items-center gap-2 font-medium">
+                    <User className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="break-words">{reg.userName ?? "Anonymous"}</span>
+                  </p>
+                  <p className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                    <span className="break-all">{reg.userEmail}</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">Registered {format(reg.createdAt, "dd MMM yyyy, HH:mm")}</p>
+                  <div className="flex justify-end border-t pt-2">
+                    <DeclineRegistrationButton eventId={event.id} registrationId={reg.id} volunteerName={reg.userName} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <TableWrap label="Registered volunteers" className="hidden md:block">
+              <table className={tableStyles.table}>
+                <thead className={tableStyles.thead}>
+                  <tr>
+                    <th scope="col" className={tableStyles.th}>Volunteer</th>
+                    <th scope="col" className={tableStyles.th}>Email Address</th>
+                    <th scope="col" className={tableStyles.th}>Registered On</th>
+                    <th scope="col" className={`${tableStyles.th} text-right`}>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {registrations.map((reg) => (
+                    <tr key={reg.id} className={tableStyles.tr}>
+                      <td className={`${tableStyles.td} font-medium`}>
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4 text-muted-foreground" aria-hidden />
+                          <span>{reg.userName ?? "Anonymous"}</span>
+                        </div>
+                      </td>
+                      <td className={`${tableStyles.td} text-muted-foreground`}>
+                        <div className="flex items-center gap-2">
+                          <Mail className="h-4 w-4" aria-hidden />
+                          <span>{reg.userEmail}</span>
+                        </div>
+                      </td>
+                      <td className={`${tableStyles.td} text-muted-foreground`}>{format(reg.createdAt, "dd MMM yyyy, HH:mm")}</td>
+                      <td className={`${tableStyles.td} text-right`}>
+                        <DeclineRegistrationButton eventId={event.id} registrationId={reg.id} volunteerName={reg.userName} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableWrap>
+          </>
         )}
       </section>
     </div>

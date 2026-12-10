@@ -1,6 +1,7 @@
 // OWNER: Saransh. Notification creation (single and batched fan-out) and own-notification reads/writes (#80).
 // Other features call notifyUser / notifyMany / notifyOrgMembers; they never write to the table directly.
 import { db } from "@/lib/db";
+import { usersWithConsent } from "@/features/privacy/consent-db";
 import { composeEmail, EMAILABLE, sendEmails } from "./email";
 import {
   BELL_LATEST,
@@ -20,7 +21,9 @@ export type { NotificationInput } from "./logic";
 async function emailRecipients(userIds: string[], n: ReturnType<typeof normalizeInput>) {
   if (!EMAILABLE.has(n.type) || userIds.length === 0) return;
   try {
-    const users = await db.user.findMany({ where: { id: { in: userIds } }, select: { email: true } });
+    // DPDP s.6: only people who opted in to email get one (in-app notifications are unaffected).
+    const optedIn = await usersWithConsent(userIds, "EMAIL_NOTIFICATIONS");
+    const users = await db.user.findMany({ where: { id: { in: userIds.filter((id) => optedIn.has(id)) } }, select: { email: true } });
     await sendEmails(users.map((u) => u.email), composeEmail(n));
   } catch (e) {
     console.error("[email] fan-out failed", e);

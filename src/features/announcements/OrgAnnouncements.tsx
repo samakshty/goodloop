@@ -1,7 +1,8 @@
 // OWNER: Saransh. Drop-in announcements tab for the org profile page: <OrgAnnouncements orgId={org.id} />.
 import Link from "next/link";
 import { format } from "date-fns";
-import { Pin } from "lucide-react";
+import { Megaphone, Pin } from "lucide-react";
+import { EmptyState } from "@/components/brand";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,9 +20,7 @@ export async function OrgAnnouncements({ orgId, page = 1, basePath }: { orgId: s
   const data = await listAnnouncements(orgId, page);
   if (!data) {
     return (
-      <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-        Announcements are only visible to members of this organisation.
-      </div>
+      <EmptyState title="Announcements are for members" description="Announcements are only visible to members of this organisation." />
     );
   }
   const { items, pages, access } = data;
@@ -32,24 +31,30 @@ export async function OrgAnnouncements({ orgId, page = 1, basePath }: { orgId: s
       {access.canManage && <AnnouncementComposer orgId={orgId} />}
 
       {items.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-10 text-center">
-          <p className="font-medium">No announcements yet.</p>
-          {access.canManage && <p className="mt-1 text-sm text-muted-foreground">Post the first one above.</p>}
-        </div>
+        <EmptyState
+          illustration={<Megaphone className="h-12 w-12 text-primary" aria-hidden />}
+          title="No announcements yet"
+          description={access.canManage ? "Post the first one above to keep your community in the loop." : "Updates from the organisers will show up here."}
+        />
       ) : (
-        <ul className="space-y-4">
+        <ol className="relative space-y-5 border-l-2 border-accent pl-6 sm:ml-2" aria-label="Announcements, newest first">
           {items.map((a) => (
-            <li key={a.id}>
-              <Card>
-                <CardContent className="space-y-3 p-4">
+            <li key={a.id} className="relative">
+              <span
+                aria-hidden
+                className={`absolute -left-[1.95rem] top-5 h-3.5 w-3.5 rounded-full border-2 border-background ${a.pinned ? "bg-primary" : "bg-peacock"}`}
+              />
+              <Card variant={a.pinned ? "warm" : "default"}>
+                <CardContent className="space-y-3 p-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold">{a.title}</h3>
+                    <h3 className="font-heading text-lg font-semibold">{a.title}</h3>
                     {a.pinned && (
-                      <Badge variant="secondary"><Pin className="mr-1 h-3 w-3" /> Pinned</Badge>
+                      <Badge variant="default"><Pin className="h-3 w-3" aria-hidden /> Pinned</Badge>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {a.author.name ?? "An organiser"} · {format(a.createdAt, "d MMM yyyy, HH:mm")}
+                    {a.author.name ?? "An organiser"} ·{" "}
+                    <time dateTime={a.createdAt.toISOString()}>{format(a.createdAt, "d MMM yyyy, HH:mm")}</time>
                     {a.updatedAt.getTime() - a.createdAt.getTime() > 1000 && " · edited"}
                   </p>
                   <Linkified text={a.body} />
@@ -59,7 +64,7 @@ export async function OrgAnnouncements({ orgId, page = 1, basePath }: { orgId: s
               </Card>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
 
       {pages > 1 && (

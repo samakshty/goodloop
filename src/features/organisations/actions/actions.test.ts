@@ -22,6 +22,8 @@ vi.mock("@/lib/org-session", () => ({
   countActiveOwners: vi.fn(async () => 1),
 }));
 
+vi.mock("@/features/privacy/consent-db", () => ({ hiddenByDefault: vi.fn(async () => true), grantConsent: vi.fn(async () => {}) }));
+
 import { createOrganisation } from "./create";
 import { joinOrganisation, leaveOrganisation, requestToJoin } from "./membership";
 

@@ -1,5 +1,7 @@
 // /orgs/[slug]/chat: members-only chat (platform admins may read for moderation).
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { EmptyState } from "@/components/brand";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
@@ -39,14 +41,19 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div>
-        <Link href={`/orgs/${org.slug}`} className="text-sm text-muted-foreground hover:underline">
-          Back to {org.name}
+      <div className="space-y-1">
+        <Link href={`/orgs/${org.slug}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Back to {org.name}
         </Link>
-        <h1 className="text-2xl font-semibold">{org.name} chat</h1>
-        <p className="text-sm text-muted-foreground">Members only. Be kind; moderators can remove messages.</p>
+        <h1 className="text-h2 break-words">{org.name} chat</h1>
+        <p className="text-sm text-muted-foreground">A members-only space to plan, share and cheer each other on. Be kind; moderators can remove messages.</p>
+        <p className="text-xs text-muted-foreground" data-testid="chat-disclosure">
+          What you write here is stored with your name, visible to this organisation&apos;s members, and readable by platform admins if reported. Messages are deleted after two years. <Link href="/privacy" className="underline">Privacy</Link>
+        </p>
       </div>
-      {first?.ok ? (
+      {first && !first.ok ? (
+        <p role="alert" className="rounded-xl border p-8 text-center text-sm text-muted-foreground">{first.error}</p>
+      ) : first?.ok ? (
         <ChatView
           orgId={org.id}
           meId={user.id}
@@ -64,9 +71,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           markChatRead={markChatRead}
         />
       ) : (
-        <p className="rounded-xl border p-8 text-center text-sm text-muted-foreground">
-          Chat is not available for this organisation right now.
-        </p>
+        <EmptyState title="Chat is not available right now" description="Chat is not available for this organisation right now." />
       )}
     </div>
   );

@@ -23,8 +23,8 @@ export function AnnouncementComposer({ orgId }: { orgId: string }) {
   }, [state]);
 
   return (
-    <form ref={formRef} action={action} className="space-y-3 rounded-lg border p-4">
-      <h2 className="font-semibold">New announcement</h2>
+    <form ref={formRef} action={action} className="card-warm space-y-3 p-5">
+      <h2 className="font-heading text-lg font-semibold">Share an update with your community</h2>
       <div className="space-y-1.5">
         <Label htmlFor="ann-title">Title</Label>
         <Input id="ann-title" name="title" maxLength={TITLE_MAX} required value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!state.fieldErrors?.title || undefined} aria-describedby="ann-title-error" />
@@ -43,7 +43,7 @@ export function AnnouncementComposer({ orgId }: { orgId: string }) {
       </div>
       {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
       {state.ok && <p role="status" className="text-sm text-muted-foreground">Posted. Members have been notified.</p>}
-      <Button type="submit" disabled={pending}>{pending ? "Posting..." : "Post announcement"}</Button>
+      <Button type="submit" variant="warm" disabled={pending}>{pending ? "Posting..." : "Post announcement"}</Button>
     </form>
   );
 }

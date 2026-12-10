@@ -24,12 +24,12 @@ export default async function ManageLayout({
   return (
     <div className="space-y-6">
       <div>
-        <Link href={`/orgs/${org.slug}`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">
+        <Link href={`/orgs/${org.slug}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
           Back to {org.name}
         </Link>
-        <h1 className="break-words text-2xl font-bold tracking-tight">Manage {org.name}</h1>
+        <h1 className="text-h2 break-words">Manage {org.name}</h1>
         {org.archivedAt && (
-          <p role="status" className="mt-2 rounded-md border bg-muted p-3 text-sm">This organisation is archived and read-only.</p>
+          <p role="status" className="mt-2 rounded-2xl border bg-muted p-3 text-sm">This organisation is archived and read-only.</p>
         )}
       </div>
       <ManageTabs links={links} />

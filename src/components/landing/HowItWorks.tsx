@@ -1,51 +1,41 @@
+import { HandHeart, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { OrnamentDivider, SectionHeading } from "@/components/brand";
 import { Reveal } from "./Reveal";
 
-const tracks = [
-  {
-    label: "For volunteers",
-    steps: [
-      ["Find", "Browse listings and filter by date, cause and location."],
-      ["Check the details", "Read what it involves and see exactly where it is on the map."],
-      ["Register interest", "One click, and the organiser knows you're coming."],
-    ],
-  },
-  {
-    label: "For organisers",
-    steps: [
-      ["Sign up", "Create an organiser account and wait for a quick admin approval."],
-      ["Post your event", "Add a title, description, date, location and cause."],
-      ["See who's coming", "Review everyone who registered interest, and update the listing any time."],
-    ],
-  },
+const steps: { icon: LucideIcon; title: string; text: string; tone: string }[] = [
+  { icon: Search, title: "Find", text: "Filter by cause, date and place to see what is happening in your area this week.", tone: "bg-peacock text-white" },
+  { icon: HandHeart, title: "Say yes", text: "Register in a minute. Organisers see who is coming, so nobody is left guessing.", tone: "bg-primary text-primary-foreground" },
+  { icon: Sparkles, title: "Show up", text: "Turn up, help out, and watch your hours add up alongside your neighbours'.", tone: "bg-indigo text-white" },
 ];
 
 export function HowItWorks() {
   return (
-    <section className="border-y bg-muted/40 py-24">
-      <div className="mx-auto max-w-7xl px-6">
-        <Reveal className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary">How it works</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">Simple for both sides.</h2>
+    <section aria-labelledby="how-h" className="bg-secondary/50 py-16 sm:py-20">
+      <div className="container">
+        <Reveal>
+          <SectionHeading align="center" eyebrow="How it works" title={<span id="how-h">Three small steps to a good day.</span>} />
         </Reveal>
-
-        <div className="mt-14 grid gap-12 md:grid-cols-2 md:gap-16">
-          {tracks.map((t, ti) => (
-            <Reveal key={t.label} delay={ti * 150}>
-              <h3 className="text-lg font-semibold">{t.label}</h3>
-              <ol className="relative mt-6 space-y-8 border-l-2 border-primary/20 pl-8">
-                {t.steps.map(([title, text], i) => (
-                  <li key={title} className="relative">
-                    <span className="absolute -left-[3.05rem] flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground ring-4 ring-muted/40">
-                      {i + 1}
-                    </span>
-                    <p className="font-semibold">{title}</p>
-                    <p className="mt-1 text-muted-foreground">{text}</p>
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
+        <ol className="relative mt-12 grid gap-5 md:grid-cols-3">
+          <div aria-hidden className="absolute left-[16.7%] right-[16.7%] top-9 hidden border-t-2 border-dashed border-primary/30 md:block" />
+          {steps.map((s, i) => (
+            <li key={s.title}>
+              <Reveal delay={i * 120} className="h-full">
+                <div className="card-elevated relative h-full p-6 pt-8 text-center">
+                  <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl shadow-glow ${s.tone}`}>
+                    <s.icon aria-hidden className="h-6 w-6" />
+                  </span>
+                  <p className="mt-4 text-eyebrow">Step {i + 1}</p>
+                  <h3 className="mt-1 text-h3">{s.title}</h3>
+                  <p className="mt-2 text-muted-foreground">{s.text}</p>
+                </div>
+              </Reveal>
+            </li>
           ))}
-        </div>
+        </ol>
+        <OrnamentDivider className="mx-auto mt-12 max-w-xs" />
+        <p className="mt-6 text-center text-muted-foreground">
+          Organising something? Create a free page for your event or NGO, get verified, and invite your community.
+        </p>
       </div>
     </section>
   );

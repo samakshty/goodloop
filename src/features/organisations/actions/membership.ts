@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { countActiveOwners, requireOrgAction, requireOrgRole } from "@/lib/org-session";
 import { notifyMany } from "@/features/notifications/data";
+import { grantConsent, hiddenByDefault } from "@/features/privacy/consent-db";
 import { canLeave } from "../permissions";
 import { decideJoin } from "../rules";
 import { orgIdSchema } from "../schema";
@@ -48,9 +49,11 @@ async function joinOrRequest(input: unknown, mode: "join" | "request"): Promise<
         userId: user.id,
         role: "MEMBER",
         status: decision.kind === "join" ? "ACTIVE" : "PENDING",
+        hiddenFromList: await hiddenByDefault(user.id), // member-list visibility is opt-in (DPDP s.6)
       },
     });
     created = true;
+    await grantConsent(user.id, "ORG_JOIN_SHARING"); // the disclosure beside the button; admins then see name and email
   } catch (e) {
     if ((e as { code?: string }).code !== "P2002") throw e; // duplicate click: already done
   }

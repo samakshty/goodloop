@@ -29,7 +29,7 @@ export function InviteLinksPanel({ organisationId, invites, origin }: { organisa
   return (
     <section className="space-y-4" aria-label="Invite links">
       <form
-        className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
+        className="card-soft grid gap-3 p-4 sm:grid-cols-2"
         action={(fd) =>
           start(async () => {
             const r = await createInvite({
@@ -45,7 +45,7 @@ export function InviteLinksPanel({ organisationId, invites, origin }: { organisa
       >
         <div className="space-y-1">
           <Label htmlFor="inv-role">Role</Label>
-          <select id="inv-role" name="role" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm">
+          <select id="inv-role" name="role" className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/20">
             <option value="MEMBER">Member</option>
             <option value="MODERATOR">Moderator</option>
           </select>
@@ -63,15 +63,15 @@ export function InviteLinksPanel({ organisationId, invites, origin }: { organisa
           <Input id="inv-email" name="email" type="email" />
         </div>
         <div className="sm:col-span-2">
-          <Button type="submit" disabled={pending}>{pending ? "Creating..." : "Create invite link"}</Button>
+          <Button type="submit" variant="warm" disabled={pending}>{pending ? "Creating..." : "Create invite link"}</Button>
           <span role="status" aria-live="polite" className="ml-3 text-sm text-muted-foreground">{msg}</span>
         </div>
       </form>
 
       {invites.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">No invite links yet.</p>
+        <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">No invite links yet. Create one to bring neighbours and friends in.</p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="card-elevated divide-y overflow-hidden">
           {invites.map((i) => {
             const problem = inviteProblem(i);
             const url = `${origin}/invite/${i.token}`;

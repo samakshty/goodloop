@@ -20,7 +20,7 @@ export function UnreadBadge({ count }: { count: number }) {
 export async function ChatLink({ slug, orgId, userId }: { slug: string; orgId: string; userId: string }) {
   const count = await getUnreadCount(orgId, userId);
   return (
-    <Link href={`/orgs/${slug}/chat`} className="inline-flex items-center text-sm font-medium hover:underline">
+    <Link href={`/orgs/${slug}/chat`} className="inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-primary hover:underline">
       <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden /> Chat
       <UnreadBadge count={count} />
     </Link>

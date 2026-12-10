@@ -7,6 +7,7 @@ import { requireOrgAction, getOrgMembership } from "@/lib/org-session";
 import { getCurrentUser } from "@/lib/session";
 import { canModerateMember, canViewer } from "@/features/organisations/permissions";
 import { orgAccess } from "@/features/organisations/status";
+import { chatAllowed, MINOR_CHAT_BLOCKED } from "@/features/privacy/consent-db";
 import { logAudit } from "@/lib/audit";
 import type { ActionResult, ListMessagesResult, SendMessageResult, ChatMessage } from "./contract";
 import {
@@ -81,7 +82,8 @@ export async function listMessages(input: unknown): Promise<ListMessagesResult> 
   if (!parsed.success) return { ok: false, error: "Invalid request." };
   const { orgId, after, before } = parsed.data;
   const limit = parsed.data.limit ?? DEFAULT_PAGE_SIZE;
-  await requireOrgAction(orgId, "read_chat");
+  const { user: reader } = await requireOrgAction(orgId, "read_chat");
+  if (!(await chatAllowed(reader))) return { ok: false, error: MINOR_CHAT_BLOCKED };
   if (!(await chatOpen(orgId))) return { ok: false, error: "Chat is not available for this organisation." };
 
   const cursorId = after ?? before;
@@ -119,6 +121,7 @@ export async function sendMessage(orgId: unknown, body: unknown): Promise<SendMe
   if (!parsed.success) return { ok: false, error: "Invalid message." };
   const { user, membership } = await requireOrgAction(parsed.data.orgId, "send_chat");
   if (!membership) return { ok: false, error: "Only members can send messages." };
+  if (!(await chatAllowed(user))) return { ok: false, error: MINOR_CHAT_BLOCKED };
   if (!(await chatOpen(parsed.data.orgId))) return { ok: false, error: "Chat is not available for this organisation." };
 
   const now = new Date();

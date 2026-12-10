@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
+import { OrgBanner } from "@/features/organisations/components/OrgBanner";
 import { Button } from "@/components/ui/button";
 import { OrgAvatar } from "@/features/organisations/components/OrgCard";
 import { AcceptInviteButton } from "@/features/organisations/components/AcceptInviteButton";
@@ -18,10 +19,10 @@ export const metadata: Metadata = { title: "Organisation invite", robots: { inde
 
 function Message({ title, text }: { title: string; text: string }) {
   return (
-    <div className="mx-auto max-w-md rounded-lg border p-10 text-center">
-      <h1 className="font-medium">{title}</h1>
+    <div className="card-elevated mx-auto max-w-md p-10 text-center">
+      <h1 className="text-h3">{title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-      <Button asChild className="mt-4"><Link href="/orgs">Browse organisations</Link></Button>
+      <Button asChild variant="soft" className="mt-5"><Link href="/orgs">Browse organisations</Link></Button>
     </div>
   );
 }
@@ -68,12 +69,13 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
   return (
     <div className="mx-auto max-w-md py-6">
-      <Card>
-        <CardContent className="space-y-4 p-6 text-center">
-          <OrgAvatar name={org.name} className="mx-auto h-16 w-16 text-xl" />
+      <Card variant="elevated" className="overflow-hidden">
+        <OrgBanner causes={org.causes} className="h-28" />
+        <CardContent className="space-y-4 p-6 pt-0 text-center">
+          <OrgAvatar name={org.name} cause={org.causes[0]} className="-mt-10 mx-auto h-20 w-20 text-2xl shadow-lift ring-4 ring-card" />
           <div>
-            <p className="text-sm text-muted-foreground">You have been invited to join</p>
-            <h1 className="text-2xl font-semibold">{org.name}</h1>
+            <p className="text-eyebrow">You&apos;re invited</p>
+            <h1 className="text-h2 break-words">{org.name}</h1>
           </div>
           <p className="line-clamp-4 text-sm text-muted-foreground">{org.description}</p>
           {body}

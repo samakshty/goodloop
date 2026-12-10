@@ -6,13 +6,13 @@ import type { Event } from "@/features/events/types";
 
 const Inner = dynamic(() => import("./EventsMapInner").then((m) => m.EventsMapInner), {
   ssr: false,
-  loading: () => <div className="h-72 w-full animate-pulse rounded-lg bg-muted sm:h-96" aria-busy="true" />,
+  loading: () => <div className="h-72 w-full animate-pulse rounded-2xl bg-muted motion-reduce:animate-none sm:h-96" role="status" aria-busy="true" aria-label="Loading map" />,
 });
 
 export function EventsMap({ events }: { events: Event[] }) {
   if (events.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
+      <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed bg-card/60 text-sm text-muted-foreground">
         No events to show on the map.
       </div>
     );

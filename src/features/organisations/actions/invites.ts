@@ -1,5 +1,6 @@
 "use server";
 
+import { grantConsent, hiddenByDefault } from "@/features/privacy/consent-db";
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -82,6 +83,7 @@ export async function acceptInvite(input: unknown): Promise<ActionResult> {
   if (decision.kind === "deny") return fail(decision.message);
   if (decision.kind === "noop") return { ok: true, message: decision.message };
 
+  const hidden = await hiddenByDefault(user.id); // member-list visibility is opt-in (DPDP s.6)
   try {
     await db.$transaction(async (tx) => {
       // Conditional bump so concurrent redemptions can't exceed maxUses.
@@ -97,7 +99,7 @@ export async function acceptInvite(input: unknown): Promise<ActionResult> {
       if (claimed.count !== 1) throw new Error("INVITE_UNAVAILABLE");
       await tx.organisationMember.upsert({
         where: { organisationId_userId: { organisationId: org.id, userId: user.id } },
-        create: { organisationId: org.id, userId: user.id, role: decision.role, status: "ACTIVE" },
+        create: { organisationId: org.id, userId: user.id, role: decision.role, status: "ACTIVE", hiddenFromList: hidden },
         update: { status: "ACTIVE", role: decision.role }, // upgrades a pending request
       });
     });
@@ -105,6 +107,7 @@ export async function acceptInvite(input: unknown): Promise<ActionResult> {
     if (e instanceof Error && e.message === "INVITE_UNAVAILABLE") return fail("This invite link can no longer be used.");
     throw e;
   }
+  await grantConsent(user.id, "ORG_JOIN_SHARING");
   revalidatePath(`/orgs/${org.slug}`);
   revalidatePath("/me/organisations");
   return { ok: true, message: `You joined ${org.name}` };

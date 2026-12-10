@@ -8,6 +8,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
+import { grantConsent } from "@/features/privacy/consent-db";
 
 const eventIdSchema = z.string().min(1).max(64);
 
@@ -44,6 +45,7 @@ export async function registerInterest(eventId: string) {
     // Already registered (unique user + event): nothing to do.
     if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
   }
+  await grantConsent(user.id, "EVENT_REGISTRATION_SHARING"); // the notice beside the button: organiser sees name and email
   revalidateFor(event.id);
 }
 

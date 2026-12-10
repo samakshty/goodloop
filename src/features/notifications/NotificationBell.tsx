@@ -45,11 +45,11 @@ export function NotificationBell({ unread, items }: { unread: number; items: Bel
         aria-expanded={open}
         aria-controls={open ? "notification-panel" : undefined}
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-        className="relative flex h-11 w-11 items-center justify-center rounded-lg border bg-background/70 transition-colors hover:bg-accent"
+        className="relative flex h-11 w-11 items-center justify-center rounded-xl border bg-card/80 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Bell aria-hidden className="h-5 w-5" />
         {unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground">
             {badgeLabel(unread)}
           </span>
         )}
@@ -59,7 +59,7 @@ export function NotificationBell({ unread, items }: { unread: number; items: Bel
           id="notification-panel"
           role="region"
           aria-label="Recent notifications"
-          className="absolute inset-x-4 top-full z-50 mt-2 rounded-xl border bg-card p-2 shadow-xl sm:inset-x-auto sm:right-0 sm:w-80"
+          className="absolute inset-x-4 top-full z-50 mt-2 rounded-2xl border bg-card p-2 shadow-lift animate-in-up sm:inset-x-auto sm:right-0 sm:w-80"
         >
           {items.length === 0 ? (
             <p className="px-3 py-4 text-center text-sm text-muted-foreground">No notifications yet.</p>
@@ -69,7 +69,7 @@ export function NotificationBell({ unread, items }: { unread: number; items: Bel
                 <li key={n.id}>
                   <Link
                     href={n.href ?? "/notifications"}
-                    className={cn("block rounded-lg px-3 py-2.5 text-sm hover:bg-accent", !n.read && "font-medium")}
+                    className={cn("block rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-accent", !n.read && "font-medium")}
                   >
                     {!n.read && <span className="sr-only">Unread: </span>}
                     {!n.read && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-primary align-middle" aria-hidden />}
@@ -80,7 +80,7 @@ export function NotificationBell({ unread, items }: { unread: number; items: Bel
             </ul>
           )}
           <div className="mt-1 border-t pt-1">
-            <Link href="/notifications" className="block rounded-lg px-3 py-2.5 text-center text-sm text-primary hover:bg-accent">
+            <Link href="/notifications" className="block rounded-xl px-3 py-2.5 text-center text-sm font-medium text-primary hover:bg-accent">
               View all
             </Link>
           </div>

@@ -26,7 +26,7 @@ export function Pagination({
   };
 
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
+    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 shadow-soft">
       {page > 1 ? (
         <Button asChild variant="outline" size="sm">
           <Link href={href(page - 1)} rel="prev">
@@ -37,7 +37,7 @@ export function Pagination({
         <span />
       )}
       <span className="text-sm text-muted-foreground">
-        Page {page} of {pageCount}
+        Page <span className="font-semibold text-foreground">{page}</span> of {pageCount}
       </span>
       {page < pageCount ? (
         <Button asChild variant="outline" size="sm">

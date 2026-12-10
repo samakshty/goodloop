@@ -19,18 +19,19 @@ export default async function NewOrgPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Create an organisation</h1>
+        <p className="text-eyebrow">Start something good</p>
+        <h1 className="text-h2">Create an organisation</h1>
         <p className="text-sm text-muted-foreground">
           New organisations are reviewed by a platform admin before they appear publicly. You become the owner straight away.
         </p>
       </div>
       {owned >= MAX_ORGS_PER_USER ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
+        <div className="rounded-2xl border border-dashed bg-card/60 p-8 text-center">
           <p className="font-medium">You have reached the limit of {MAX_ORGS_PER_USER} organisations.</p>
           <Button asChild className="mt-4"><Link href="/me/organisations">My organisations</Link></Button>
         </div>
       ) : (
-        <Card><CardContent className="p-6"><CreateOrgForm /></CardContent></Card>
+        <Card variant="elevated"><CardContent className="p-6"><CreateOrgForm /></CardContent></Card>
       )}
     </div>
   );

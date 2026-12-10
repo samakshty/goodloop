@@ -8,8 +8,8 @@ export function LogoMark({ className }: { className?: string }) {
     <svg viewBox="0 0 32 32" aria-hidden className={cn("h-8 w-8", className)}>
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#34d399" />
-          <stop offset="1" stopColor="#047857" />
+          <stop offset="0" stopColor="#f59e0b" />
+          <stop offset="1" stopColor="#b4531a" />
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="9" fill={`url(#${gid})`} />
@@ -28,9 +28,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-heading text-lg font-bold tracking-tight", className)}>
+    <span className={cn("inline-flex items-center gap-2 font-heading text-xl font-semibold tracking-tight", className)}>
       <LogoMark />
-      <span>GoodLoop</span>
+      <span>Good<span className="text-primary">Loop</span></span>
     </span>
   );
 }

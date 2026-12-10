@@ -35,21 +35,21 @@ export function JoinPanel({
   switch (state) {
     case "LOGIN":
       control = (
-        <Button asChild>
+        <Button asChild variant="warm" className="w-full">
           <Link href={loginHref}>Log in to join</Link>
         </Button>
       );
       break;
     case "JOIN":
-      control = <Button onClick={() => run(joinOrganisation)} disabled={pending}>{pending ? "Joining…" : "Join"}</Button>;
+      control = <Button variant="warm" className="w-full" onClick={() => run(joinOrganisation)} disabled={pending}>{pending ? "Joining…" : "Join"}</Button>;
       break;
     case "REQUEST":
-      control = <Button onClick={() => run(requestToJoin)} disabled={pending}>{pending ? "Sending…" : "Request to join"}</Button>;
+      control = <Button variant="warm" className="w-full" onClick={() => run(requestToJoin)} disabled={pending}>{pending ? "Sending…" : "Request to join"}</Button>;
       break;
     case "PENDING":
       control = (
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="warning"><Clock className="mr-1 h-3.5 w-3.5" aria-hidden /> Request pending</Badge>
+          <Badge variant="warning"><Clock className=" h-3.5 w-3.5" aria-hidden /> Request pending</Badge>
           <Button variant="outline" size="sm" onClick={() => run(cancelRequest)} disabled={pending}>Cancel request</Button>
         </div>
       );
@@ -57,7 +57,7 @@ export function JoinPanel({
     case "MEMBER":
       control = (
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="success"><Check className="mr-1 h-3.5 w-3.5" aria-hidden /> Member</Badge>
+          <Badge variant="success" className="py-1 text-sm"><Check className="h-4 w-4" aria-hidden /> You&apos;re a member</Badge>
           {canLeave && (
             <Button
               variant="outline"
@@ -74,7 +74,7 @@ export function JoinPanel({
       );
       break;
     case "INVITE_ONLY":
-      control = <Badge variant="secondary"><Lock className="mr-1 h-3.5 w-3.5" aria-hidden /> Invite only</Badge>;
+      control = <div className="space-y-1"><Badge variant="secondary"><Lock className="h-3.5 w-3.5" aria-hidden /> Invite only</Badge><p className="text-xs text-muted-foreground">Ask an organiser for an invite link.</p></div>;
       break;
     default:
       control = null;

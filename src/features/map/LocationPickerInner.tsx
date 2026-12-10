@@ -22,7 +22,7 @@ export function LocationPickerInner({ value, onChange }: { value?: LatLng; onCha
       center={value ? [value.lat, value.lng] : DEFAULT_CENTER}
       zoom={value ? 14 : 11}
       scrollWheelZoom={false}
-      className="z-0 h-64 w-full cursor-crosshair rounded-lg border sm:h-80"
+      className="z-0 h-64 w-full cursor-crosshair rounded-2xl border shadow-soft sm:h-80"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

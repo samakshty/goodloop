@@ -13,6 +13,8 @@ export function AcceptInviteButton({ token, slug }: { token: string; slug: strin
   return (
     <div className="space-y-2">
       <Button
+        variant="warm"
+        className="w-full"
         disabled={pending}
         onClick={() =>
           start(async () => {

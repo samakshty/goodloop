@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { format } from "date-fns";
 import { CalendarDays, Megaphone } from "lucide-react";
+import { EmptyState } from "@/components/brand";
+import { PageHeader } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getFeed } from "@/features/feed/queries";
@@ -18,33 +20,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Your feed</h1>
-        <p className="text-sm text-muted-foreground">News and upcoming events from the organisations you belong to.</p>
-      </div>
+<PageHeader eyebrow="Your community" title="Your feed" description="News and upcoming events from the organisations you belong to." />
 
       {!feed.joined ? (
-        <div className="rounded-lg border border-dashed p-10 text-center">
-          <p className="font-medium">You haven&apos;t joined any organisation yet.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Join one to see its announcements and events here.</p>
-          <Button asChild className="mt-4"><Link href="/orgs">Browse organisations</Link></Button>
-        </div>
+        <EmptyState
+          title="You haven't joined any organisation yet."
+          description="Join one to see its announcements and events here."
+          action={<Button asChild variant="warm"><Link href="/orgs">Browse organisations</Link></Button>}
+        />
       ) : feed.items.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-10 text-center">
-          <p className="font-medium">Nothing new yet.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Announcements and events from your organisations will show up here.</p>
-        </div>
+        <EmptyState title="Nothing new yet." description="Announcements and events from your organisations will show up here." />
       ) : (
         <div className="space-y-8">
           {groupByOrg(feed.items).map((g) => (
             <section key={g.orgId} className="space-y-3">
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-h3">
                 <Link href={`/orgs/${g.orgSlug}`} className="inline-block py-1 hover:underline">{g.orgName}</Link>
               </h2>
               <ul className="space-y-3">
                 {g.items.map((it) => (
                   <li key={`${it.kind}-${it.id}`}>
-                    <Card>
+                    <Card variant="elevated">
                       <CardContent className="space-y-1 p-4">
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           {it.kind === "event" ? <CalendarDays aria-hidden className="h-3.5 w-3.5" /> : <Megaphone aria-hidden className="h-3.5 w-3.5" />}
@@ -54,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                         </div>
                         <Link
                           href={it.kind === "event" ? `/events/${it.id}` : `/orgs/${it.orgSlug}/announcements`}
-                          className="inline-block break-words py-1 font-medium hover:underline"
+                          className="inline-block break-words py-1 font-heading text-base font-semibold hover:text-primary hover:underline"
                         >
                           {it.title}
                         </Link>

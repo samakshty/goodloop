@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState, SectionHeading, PatternBackdrop } from "@/components/brand";
 import { CAUSES } from "@/features/events/types";
 import { CAUSE_META } from "@/features/discovery/cause";
 import { OrgCard } from "@/features/organisations/components/OrgCard";
@@ -31,18 +32,22 @@ export default async function OrgsPage({ searchParams }: { searchParams: Promise
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Organisations</h1>
-          <p className="text-sm text-muted-foreground">Join a community and volunteer together.</p>
-        </div>
-        <Button asChild><Link href="/orgs/new">Create organisation</Link></Button>
-      </div>
+    <div className="space-y-8">
+      <header className="relative flex flex-wrap items-end justify-between gap-4">
+        <PatternBackdrop pattern="jaali" />
+        <SectionHeading
+          as="h1"
+          eyebrow="Community"
+          title="Organisations near you"
+          hindi="मिलकर, बेहतर"
+          description="Find NGOs, clubs and neighbourhood groups doing good, and volunteer together."
+        />
+        <Button asChild variant="warm"><Link href="/orgs/new">Create organisation</Link></Button>
+      </header>
 
-      <form method="get" action="/orgs" role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_12rem_auto]">
+      <form method="get" action="/orgs" role="search" className="card-elevated grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_12rem_auto]">
         <Input name="q" defaultValue={p.q} placeholder="Search by name" aria-label="Search by name" />
-        <select name="cause" defaultValue={p.cause ?? ""} aria-label="Cause" className="h-11 rounded-lg border border-input bg-background px-3 text-sm shadow-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30">
+        <select name="cause" defaultValue={p.cause ?? ""} aria-label="Cause" className="h-11 rounded-lg border border-input bg-card px-3 text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/20">
           <option value="">All causes</option>
           {CAUSES.map((c) => <option key={c} value={c}>{CAUSE_META[c].label}</option>)}
         </select>
@@ -56,15 +61,14 @@ export default async function OrgsPage({ searchParams }: { searchParams: Promise
       <p className="text-sm text-muted-foreground" aria-live="polite">{total} {total === 1 ? "organisation" : "organisations"}</p>
 
       {items.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-10 text-center">
-          <p className="font-medium">{filtered ? "No organisations match your search." : "No organisations yet."}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {filtered ? "Try a different name, cause or location." : "Be the first to start one."}
-          </p>
-          <Button asChild className="mt-4"><Link href="/orgs/new">Create organisation</Link></Button>
-        </div>
+        <EmptyState
+          title={filtered ? "No organisations match your search" : "No organisations yet"}
+          hindi="आपका स्वागत है"
+          description={filtered ? "Try a different name, cause or location." : "Be the first to start one for your neighbourhood."}
+          action={<Button asChild variant="warm"><Link href="/orgs/new">Create organisation</Link></Button>}
+        />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((o) => <OrgCard key={o.id} org={o} />)}
         </div>
       )}

@@ -2,40 +2,183 @@
 @tailwind components;
 @tailwind utilities;
 
+/* GoodLoop design tokens. See docs/DESIGN_SYSTEM.md. Values are "H S% L%" so Tailwind can add /alpha.
+   Contrast verified by scripts/check-contrast.mjs (keep both in sync). */
 @layer base {
   :root {
-    --background: 140 25% 98.5%;
-    --foreground: 150 10% 10%;
+    --background: 38 45% 97%;            /* warm cream */
+    --foreground: 24 30% 11%;            /* warm ink */
     --card: 0 0% 100%;
-    --card-foreground: 150 10% 10%;
-    --primary: 152 55% 32%;
+    --card-foreground: 24 30% 11%;
+    --primary: 19 82% 36%;               /* deep saffron / burnt marigold */
     --primary-foreground: 0 0% 100%;
-    --secondary: 150 20% 95%;
-    --secondary-foreground: 150 10% 15%;
-    --muted: 150 15% 96%;
-    --muted-foreground: 150 5% 40%;
-    --accent: 150 25% 93%;
-    --accent-foreground: 150 10% 15%;
-    --destructive: 0 72% 50%;
+    --secondary: 36 40% 92%;
+    --secondary-foreground: 24 30% 16%;
+    --muted: 36 30% 94%;
+    --muted-foreground: 25 12% 36%;
+    --accent: 40 70% 90%;                /* marigold wash */
+    --accent-foreground: 24 40% 20%;
+    --destructive: 0 68% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 150 14% 89%;
-    --input: 150 14% 86%;
-    --ring: 152 55% 32%;
-    --radius: 0.75rem;
+    --border: 33 25% 86%;
+    --input: 33 22% 80%;
+    --ring: 19 82% 36%;
+    --radius: 0.875rem;
+
+    /* brand palette (text-safe on background) */
+    --saffron: 30 100% 28%;
+    --marigold: 41 96% 54%;              /* decorative only, never text */
+    --peacock: 190 75% 23%;
+    --indigo: 232 48% 38%;
+    --terracotta: 12 60% 38%;
+    --rose: 346 65% 48%;                 /* decorative */
+    --leaf: 150 60% 26%;
+    --success: 150 60% 26%;
+    --warning: 30 100% 28%;
+    --info: 190 75% 23%;
+
+    /* cause colours: strong hue, AA as text on its own 12% tint. Use bg-cause-x/12 text-cause-x */
+    --cause-blood: 352 70% 38%;
+    --cause-food: 28 90% 30%;
+    --cause-clothes: 285 45% 38%;
+    --cause-education: 225 60% 40%;
+    --cause-environment: 145 60% 26%;
+    --cause-health: 185 70% 25%;
+    --cause-animals: 40 85% 27%;
+    --cause-community: 330 55% 38%;
+
+    /* shadows (warm-tinted) */
+    --shadow-color: 24 40% 20%;
+    --shadow-soft: 0 1px 2px hsl(var(--shadow-color) / 0.05), 0 4px 14px -4px hsl(var(--shadow-color) / 0.08);
+    --shadow-lift: 0 2px 4px hsl(var(--shadow-color) / 0.05), 0 18px 40px -12px hsl(var(--shadow-color) / 0.18);
+    --shadow-glow: 0 10px 30px -8px hsl(var(--primary) / 0.45);
   }
+
+  .dark {
+    --background: 24 22% 8%;
+    --foreground: 38 40% 94%;
+    --card: 24 20% 11%;
+    --card-foreground: 38 40% 94%;
+    --primary: 28 92% 60%;
+    --primary-foreground: 24 40% 8%;
+    --secondary: 24 14% 17%;
+    --secondary-foreground: 38 40% 92%;
+    --muted: 24 14% 15%;
+    --muted-foreground: 32 14% 68%;
+    --accent: 28 30% 20%;
+    --accent-foreground: 38 60% 90%;
+    --destructive: 0 70% 62%;
+    --destructive-foreground: 24 40% 8%;
+    --border: 24 14% 21%;
+    --input: 24 14% 26%;
+    --ring: 28 92% 60%;
+    --saffron: 36 95% 62%;
+    --peacock: 187 60% 60%;
+    --indigo: 228 80% 76%;
+    --terracotta: 12 75% 68%;
+    --leaf: 145 50% 58%;
+    --success: 145 50% 58%;
+    --warning: 36 95% 62%;
+    --info: 187 60% 60%;
+    --cause-blood: 352 85% 72%;
+    --cause-food: 28 95% 66%;
+    --cause-clothes: 285 60% 76%;
+    --cause-education: 225 85% 76%;
+    --cause-environment: 145 55% 60%;
+    --cause-health: 185 65% 60%;
+    --cause-animals: 42 90% 62%;
+    --cause-community: 330 70% 74%;
+    --shadow-color: 0 0% 0%;
+  }
+
   * { @apply border-border; }
   html { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
     @apply bg-background font-sans text-foreground antialiased;
     overflow-x: clip;
-    /* soft colour wash so pages don't feel flat */
+    font-feature-settings: "ss01", "cv11";
+    /* soft marigold + peacock wash so pages don't feel flat */
     background-image:
-      radial-gradient(60rem 28rem at 8% -8%, hsl(var(--primary) / 0.09), transparent 60%),
-      radial-gradient(50rem 24rem at 100% 0%, hsl(168 70% 55% / 0.08), transparent 60%);
+      radial-gradient(60rem 28rem at 6% -8%, hsl(var(--marigold) / 0.14), transparent 60%),
+      radial-gradient(50rem 24rem at 100% 0%, hsl(var(--peacock) / 0.07), transparent 60%);
     background-repeat: no-repeat;
   }
   h1, h2, h3 { @apply font-heading tracking-tight; }
-  ::selection { background: hsl(var(--primary) / 0.2); }
+  /* Hindi text: wrap in lang="hi" (or .font-deva) for correct font + generous line-height */
+  :lang(hi), .font-deva { font-family: var(--font-deva), var(--font-sans), sans-serif; line-height: 1.6; letter-spacing: 0; }
+  ::selection { background: hsl(var(--marigold) / 0.35); }
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+}
+
+@layer components {
+  /* ---- Type scale (fluid). Headings use Fraunces via font-heading ---- */
+  .text-display { @apply font-heading font-semibold; font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem); line-height: 1.04; letter-spacing: -0.025em; }
+  .text-h1 { @apply font-heading font-semibold; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); line-height: 1.1; letter-spacing: -0.02em; }
+  .text-h2 { @apply font-heading font-semibold; font-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.375rem); line-height: 1.15; letter-spacing: -0.015em; }
+  .text-h3 { @apply font-heading font-semibold; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: 1.25; }
+  .text-lead { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.65; @apply text-muted-foreground; }
+  .text-eyebrow { @apply text-xs font-semibold uppercase text-primary; letter-spacing: 0.14em; }
+
+  /* ---- Surfaces ---- */
+  .card-elevated { @apply rounded-2xl border bg-card text-card-foreground; box-shadow: var(--shadow-lift); }
+  .card-soft { @apply rounded-2xl border border-transparent bg-secondary/70 text-card-foreground; }
+  .card-glass { @apply rounded-2xl border border-white/40 bg-white/60 text-card-foreground backdrop-blur-md dark:border-white/10 dark:bg-white/5; box-shadow: var(--shadow-soft); }
+  .card-warm { @apply rounded-2xl border border-accent bg-gradient-to-br from-accent/70 to-card text-card-foreground; box-shadow: var(--shadow-soft); }
+  .hover-lift { @apply transition-all duration-300 motion-safe:hover:-translate-y-1; }
+  .hover-lift:hover { box-shadow: var(--shadow-lift); }
+
+  /* ---- Gradients ---- */
+  .bg-gradient-warm { background-image: linear-gradient(135deg, hsl(var(--marigold) / 0.22), hsl(var(--background)) 55%, hsl(var(--terracotta) / 0.10)); }
+  .bg-gradient-dusk { background-image: linear-gradient(135deg, hsl(var(--peacock)), hsl(var(--indigo))); }
+  .bg-gradient-saffron { background-image: linear-gradient(135deg, hsl(34 95% 48%), hsl(var(--primary))); }
+  .text-gradient-saffron { background-image: linear-gradient(90deg, hsl(24 90% 40%), hsl(346 65% 42%)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .shadow-soft { box-shadow: var(--shadow-soft); }
+  .shadow-lift { box-shadow: var(--shadow-lift); }
+  .shadow-glow { box-shadow: var(--shadow-glow); }
+
+  /* ---- Motifs: subtle, use on one surface per page. Colour baked in; they sit at low opacity ---- */
+  /* dot lattice (rangoli kolam dots) */
+  .pattern-dots {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.4' fill='%23b4531a' fill-opacity='.22'/%3E%3C/svg%3E");
+  }
+  /* jaali: lattice of overlapping diamonds */
+  .pattern-jaali {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' fill='none' stroke='%23b4531a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M20 0l20 20-20 20L0 20z'/%3E%3Cpath d='M20 10l10 10-10 10-10-10z'/%3E%3C/svg%3E");
+  }
+  /* mandala-ish: petal rosette tile */
+  .pattern-mandala {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23b4531a' stroke-opacity='.15' stroke-width='1'%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Ccircle cx='32' cy='32' r='14'/%3E%3Cpath d='M32 18c6 6 6 22 0 28M32 18c-6 6-6 22 0 28M18 32c6-6 22-6 28 0M18 32c6 6 22 6 28 0'/%3E%3C/svg%3E");
+  }
+  /* fade the pattern out toward the edges so it never feels like wallpaper */
+  .pattern-fade { -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+
+  /* ---- Section divider: line - marigold diamond - line ---- */
+  .divider-ornament { @apply flex items-center gap-3 text-primary/60; }
+  .divider-ornament::before, .divider-ornament::after { content: ""; @apply h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent; }
+  .divider-ornament > * { @apply shrink-0; }
+  .divider-scallop { height: 14px; background: radial-gradient(circle at 10px -2px, transparent 9px, hsl(var(--border)) 9.5px, hsl(var(--border)) 10.5px, transparent 11px) 0 0 / 20px 14px repeat-x; }
+
+  /* ---- Impact stat ---- */
+  .impact-number { @apply font-heading font-semibold tabular-nums text-gradient-saffron; font-size: clamp(2.25rem, 1.6rem + 3vw, 3.75rem); line-height: 1; letter-spacing: -0.03em; }
+  .impact-label { @apply mt-2 text-sm font-medium text-muted-foreground; }
+
+  /* ---- Motion ---- */
+  .animate-in-up { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  /* stagger: put .stagger on a parent; children rise in sequence (up to 8) */
+  .stagger > * { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .stagger > *:nth-child(1) { animation-delay: 0ms; } .stagger > *:nth-child(2) { animation-delay: 70ms; }
+  .stagger > *:nth-child(3) { animation-delay: 140ms; } .stagger > *:nth-child(4) { animation-delay: 210ms; }
+  .stagger > *:nth-child(5) { animation-delay: 280ms; } .stagger > *:nth-child(6) { animation-delay: 350ms; }
+  .stagger > *:nth-child(7) { animation-delay: 420ms; } .stagger > *:nth-child(8) { animation-delay: 490ms; }
+  .animate-pop { animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-in-up, .stagger > *, .animate-pop { animation: none !important; }
+    .hover-lift { transition: none; }
+  }
+}
+
+@keyframes pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up, .animate-float, .animate-marquee, .animate-shimmer { animation: none !important; }
 }

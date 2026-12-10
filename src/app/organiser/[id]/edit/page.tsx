@@ -33,15 +33,15 @@ export default async function EditEventPage({
     <div className="mx-auto max-w-2xl space-y-6">
       <Link
         href="/organiser"
-        className="flex items-center gap-2 text-sm text-muted-foreground hover:underline"
+        className="inline-flex min-h-8 items-center gap-2 text-sm text-muted-foreground hover:text-foreground hover:underline"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden />
         Back to Dashboard
       </Link>
 
-      <Card>
+      <Card variant="elevated">
         <CardHeader>
-          <CardTitle as="h1" className="text-xl">Edit Opportunity</CardTitle>
+          <CardTitle as="h1" className="text-h3">Edit Opportunity</CardTitle>
           <p className="text-sm text-muted-foreground">
             Update the details for &ldquo;{event.title}&rdquo;.
           </p>

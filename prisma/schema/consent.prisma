@@ -1,0 +1,77 @@
+// OWNER: Saransh. DPDP Act 2023 records: consent (s.6), grievances (s.13), nominee (s.14). See docs/DPDP_COMPLIANCE.md.
+
+/// What a person agreed to. Required and optional purposes are listed in src/features/privacy/notice.ts.
+enum ConsentPurpose {
+  ACCOUNT // required: create the account and run the service under the Privacy Policy and Terms
+  EMAIL_NOTIFICATIONS // optional: email copies of announcements and join decisions
+  MEMBER_VISIBILITY // optional: show my name in organisations' public member lists
+  ORG_JOIN_SHARING // given when joining an organisation: admins and owners see my name and email
+  EVENT_REGISTRATION_SHARING // given when registering for an event: the organiser sees my name and email
+  GUARDIAN // verifiable parent or guardian consent for a user under 18 (s.9); see docs
+}
+
+enum GrievanceCategory {
+  ACCESS
+  CORRECTION
+  ERASURE
+  CONSENT
+  NOMINATION
+  BREACH
+  OTHER
+}
+
+enum GrievanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+/// One row per grant. Withdrawing sets withdrawnAt; granting again adds a new row. No IP address or user agent is stored:
+/// the account, purpose, notice version and timestamps are enough to show what was agreed and when.
+model ConsentRecord {
+  id          String         @id @default(cuid())
+  userId      String
+  purpose     ConsentPurpose
+  version     String // notice version the person saw, e.g. "2026-12-11"
+  grantedAt   DateTime       @default(now())
+  withdrawnAt DateTime?
+
+  user User @relation("ConsentUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+/// A complaint to the Grievance Officer. userId is optional (anyone can complain) and SetNull, so the record
+/// outlives account deletion for the retention period.
+model Grievance {
+  id         String            @id @default(cuid())
+  userId     String?
+  name       String
+  email      String
+  category   GrievanceCategory @default(OTHER)
+  message    String
+  status     GrievanceStatus   @default(OPEN)
+  dueAt      DateTime // createdAt + GRIEVANCE_RESPONSE_DAYS
+  resolvedAt DateTime?
+  resolution String?
+  createdAt  DateTime          @default(now())
+
+  user User? @relation("GrievanceUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, dueAt])
+  @@index([userId])
+}
+
+/// s.14: a person the user nominates to exercise their rights if they die or become incapable. Stored only; acted on manually by the Grievance Officer.
+model Nominee {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  name         String
+  email        String
+  relationship String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation("NomineeUser", fields: [userId], references: [id], onDelete: Cascade)
+}

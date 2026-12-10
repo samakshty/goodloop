@@ -68,15 +68,15 @@ export function NavMenu({
 
   const linkClass = (href: string) =>
     cn(
-      "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-      isActive(href) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+      "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      isActive(href) ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
     );
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/65">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 shadow-[0_1px_0_hsl(var(--marigold)/0.25)] backdrop-blur-md supports-[backdrop-filter]:bg-background/65">
       <nav aria-label="Main" className="container flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-6">
-          <Link href="/" aria-label="GoodLoop home" className="rounded-lg transition-opacity hover:opacity-80">
+          <Link href="/" aria-label="GoodLoop home" className="inline-flex min-h-11 items-center rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Logo />
           </Link>
           <div className="hidden items-center gap-1 md:flex">
@@ -143,7 +143,7 @@ export function NavMenu({
           ) : (
             <div className="hidden gap-2 md:flex">
               <Button variant="ghost" size="sm" asChild><Link href="/login">Log in</Link></Button>
-              <Button size="sm" asChild><Link href="/signup">Sign up</Link></Button>
+              <Button variant="warm" size="sm" asChild><Link href="/signup">Sign up</Link></Button>
             </div>
           )}
 

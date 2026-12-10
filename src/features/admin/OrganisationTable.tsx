@@ -1,16 +1,10 @@
+import { StatusBadge, TableWrap, tableStyles } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { setOrganisationStatus } from "./org-actions";
 import type { getOrganisationsForAdmin } from "./queries";
 
 type Org = Awaited<ReturnType<typeof getOrganisationsForAdmin>>[number];
-
-const statusStyle: Record<string, string> = {
-  PENDING: "bg-yellow-100 text-yellow-800",
-  VERIFIED: "bg-green-100 text-green-800",
-  REJECTED: "bg-red-100 text-red-800",
-  SUSPENDED: "bg-orange-100 text-orange-800",
-};
 
 function StatusForm({ org, status, label, needsReason, variant }: {
   org: Org; status: string; label: string; needsReason?: boolean; variant?: "outline" | "destructive";
@@ -28,31 +22,31 @@ function StatusForm({ org, status, label, needsReason, variant }: {
 }
 
 export function OrganisationTable({ orgs }: { orgs: Org[] }) {
-  if (orgs.length === 0) return <p className="text-sm text-muted-foreground">No organisations yet.</p>;
+  if (orgs.length === 0) return <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">No organisations yet.</p>;
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted text-left">
+    <TableWrap label="Organisations">
+      <table className={tableStyles.table}>
+        <thead className={tableStyles.thead}>
           <tr>
-            <th scope="col" className="p-3">Organisation</th>
-            <th scope="col" className="p-3">Created by</th>
-            <th scope="col" className="p-3">Status</th>
-            <th scope="col" className="p-3 text-right">Actions</th>
+            <th scope="col" className={tableStyles.th}>Organisation</th>
+            <th scope="col" className={tableStyles.th}>Created by</th>
+            <th scope="col" className={tableStyles.th}>Status</th>
+            <th scope="col" className={`${tableStyles.th} text-right`}>Actions</th>
           </tr>
         </thead>
         <tbody>
           {orgs.map((o) => (
-            <tr key={o.id} className="border-t align-top">
-              <td className="p-3">
+            <tr key={o.id} className={tableStyles.tr}>
+              <td className={tableStyles.td}>
                 <a href={`/orgs/${o.slug}`} className="font-medium hover:underline">{o.name}</a>
                 <p className="text-xs text-muted-foreground">{o._count.members} member(s)</p>
               </td>
-              <td className="p-3">{o.createdBy.name ?? o.createdBy.email}</td>
-              <td className="p-3">
-                <span className={`rounded px-2 py-0.5 text-xs font-medium ${statusStyle[o.status]}`}>{o.status}</span>
+              <td className={tableStyles.td}>{o.createdBy.name ?? o.createdBy.email}</td>
+              <td className={tableStyles.td}>
+                <StatusBadge status={o.status} />
                 {o.statusReason && <p className="mt-1 text-xs text-muted-foreground">{o.statusReason}</p>}
               </td>
-              <td className="p-3">
+              <td className={tableStyles.td}>
                 <div className="flex flex-wrap justify-end gap-2">
                   {o.status === "PENDING" && (
                     <>
@@ -69,6 +63,6 @@ export function OrganisationTable({ orgs }: { orgs: Org[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

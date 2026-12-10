@@ -1,14 +1,18 @@
 // OWNER: Anousha.
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/brand";
 
 export default function NotFound() {
   return (
-    <div className="rounded-lg border p-10 text-center">
-      <p className="font-medium">We couldn&apos;t find that opportunity.</p>
-      <Button asChild className="mt-4">
-        <Link href="/events">Back to events</Link>
-      </Button>
-    </div>
+    <EmptyState
+      title="We couldn't find that opportunity."
+      description="It may have been cancelled or the link may be mistyped. Plenty of other ways to help are waiting."
+      action={
+        <Button asChild variant="warm">
+          <Link href="/events">Browse events</Link>
+        </Button>
+      }
+    />
   );
 }

@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ReportButton } from "@/features/reports/ReportButton";
 import { cn } from "@/lib/utils";
+import { AVATAR_TINT } from "@/features/organisations/cause-theme";
+import type { Cause as BrandCause } from "@/components/brand/causes";
 import type { ActionResult, ChatMessage, ListMessagesInput, ListMessagesResult, SendMessageResult } from "./contract";
 import { MAX_BODY_LENGTH } from "./limits";
+
+const TINTS = ["community", "education", "environment", "health", "animals", "food"] as const satisfies readonly BrandCause[];
+/** Stable warm tint per author so a conversation is easy to follow at a glance. */
+const tintFor = (id: string) => AVATAR_TINT[TINTS[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % TINTS.length]];
 
 const POLL_MS = 4000;
 const MAX_BACKOFF_MS = 30_000;
@@ -169,8 +175,8 @@ export function ChatView(p: Props) {
     const d = new Date(m.createdAt);
     if (!prev || !isSameDay(new Date(prev.createdAt), d))
       rows.push(
-        <div key={`d-${m.id}`} className="my-3 text-center text-xs text-muted-foreground">
-          {format(d, "EEEE d MMMM")}
+        <div key={`d-${m.id}`} className="my-4 text-center">
+          <span className="rounded-full bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft">{format(d, "EEEE d MMMM")}</span>
         </div>,
       );
     const sameAuthor = prev && prev.author.id === m.author.id && isSameDay(new Date(prev.createdAt), d);
@@ -180,7 +186,8 @@ export function ChatView(p: Props) {
         <div
           aria-hidden
           className={cn(
-            "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary",
+            "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+            mine ? "bg-primary/12 text-primary" : tintFor(m.author.id),
             sameAuthor && "invisible",
           )}
         >
@@ -188,14 +195,19 @@ export function ChatView(p: Props) {
         </div>
         <div className={cn("max-w-[80%] min-w-0", mine && "text-right")}>
           {!sameAuthor && (
-            <p className="mb-0.5 text-xs text-muted-foreground">
-              {mine ? "You" : m.author.name} · {format(d, "HH:mm")}
+            <p className="mb-1 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">
+              {mine ? "You" : m.author.name}</span> · {format(d, "HH:mm")}
             </p>
           )}
           <div
             className={cn(
-              "inline-block whitespace-pre-wrap break-words rounded-2xl px-3 py-1.5 text-left text-sm",
-              m.deleted ? "italic text-muted-foreground border" : mine ? "bg-primary text-primary-foreground" : "bg-muted",
+              "inline-block whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-left text-sm leading-relaxed shadow-soft",
+              m.deleted
+                ? "border border-dashed bg-transparent italic text-muted-foreground shadow-none"
+                : mine
+                  ? "rounded-br-md bg-primary text-primary-foreground"
+                  : "rounded-bl-md border bg-card text-card-foreground",
             )}
           >
             {m.deleted ? "Message removed" : m.body}
@@ -229,7 +241,7 @@ export function ChatView(p: Props) {
   });
 
   return (
-    <div className="flex h-[calc(100dvh-14rem)] min-h-[360px] flex-col rounded-xl border bg-background">
+    <div className="card-elevated flex h-[calc(100dvh-14rem)] min-h-[360px] flex-col overflow-hidden">
       <div
         ref={scroller}
         onScroll={(e) => {
@@ -237,7 +249,7 @@ export function ChatView(p: Props) {
           atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
           if (atBottom.current) setUnseen(0);
         }}
-        className="relative flex-1 overflow-y-auto px-3 py-2"
+        className="pattern-dots relative flex-1 overflow-y-auto bg-secondary/50 px-3 py-3 sm:px-5"
         role="log"
         aria-live="polite"
         tabIndex={0}
@@ -249,14 +261,17 @@ export function ChatView(p: Props) {
           </div>
         )}
         {messages.length === 0 && pending.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">No messages yet. Say hello!</p>
+          <div className="py-16 text-center">
+            <p className="font-heading text-lg font-semibold">It&apos;s quiet in here</p>
+            <p className="mt-1 text-sm text-muted-foreground">Start the conversation. <span lang="hi">नमस्ते</span> goes a long way.</p>
+          </div>
         ) : (
           rows
         )}
         {pending.map((m) => (
           <div key={m.tempId} className="mt-3 flex flex-row-reverse">
             <div className="max-w-[80%] text-right">
-              <div className="inline-block whitespace-pre-wrap break-words rounded-2xl bg-primary px-3 py-1.5 text-left text-sm text-primary-foreground opacity-80">
+              <div className="inline-block whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-left text-sm text-primary-foreground opacity-80">
                 {m.body}
               </div>
               {m.failed ? (
@@ -286,7 +301,7 @@ export function ChatView(p: Props) {
 
       {unseen > 0 && (
         <div className="relative">
-          <Button size="sm" className="absolute -top-10 left-1/2 -translate-x-1/2 shadow" onClick={scrollToBottom}>
+          <Button size="sm" variant="warm" className="absolute -top-10 left-1/2 -translate-x-1/2 shadow" onClick={scrollToBottom}>
             <ArrowDown className="mr-1 h-4 w-4" /> {unseen} new message{unseen > 1 ? "s" : ""}
           </Button>
         </div>
@@ -295,7 +310,7 @@ export function ChatView(p: Props) {
       <p className="px-3 pb-1 text-xs text-muted-foreground empty:hidden" role="status" aria-live="polite">{error ?? notice}</p>
 
       {p.canSend ? (
-        <form onSubmit={onSend} className="flex items-end gap-2 border-t p-2">
+        <form onSubmit={onSend} className="flex items-end gap-2 border-t bg-card p-3">
           <Textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -309,14 +324,14 @@ export function ChatView(p: Props) {
             rows={1}
             aria-label="Message"
             placeholder="Write a message (Enter to send, Shift+Enter for a new line)"
-            className="min-h-[44px] resize-none"
+            className="min-h-[44px] resize-none rounded-2xl"
           />
-          <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim()}>
+          <Button type="submit" variant="warm" size="icon" aria-label="Send" disabled={!draft.trim()}>
             <Send className="h-4 w-4" />
           </Button>
         </form>
       ) : (
-        <p className="border-t p-3 text-center text-sm text-muted-foreground">
+        <p className="border-t bg-card p-3 text-center text-sm text-muted-foreground">
           {p.sendNotice ?? "You can read this chat but not send messages."}
         </p>
       )}
@@ -331,7 +346,7 @@ function IconBtn({ label, onClick, children }: { label: string; onClick: () => v
       title={label}
       aria-label={label}
       onClick={onClick}
-      className="flex h-9 w-9 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 sm:h-8 sm:w-8"
+      className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline focus-visible:outline-2 sm:h-8 sm:w-8"
     >
       {children}
     </button>

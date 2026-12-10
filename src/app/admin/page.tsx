@@ -8,7 +8,8 @@ import { EventTable } from "@/features/admin/EventTable";
 import { UserTable } from "@/features/admin/UserTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { CalendarDays, ClipboardCheck, ScrollText, ShieldAlert, Sprout, UserCheck, Users } from "lucide-react";
+import { PageHeader, StatTile } from "@/components/dashboard";
 
 export default async function AdminPage({
   searchParams,
@@ -30,37 +31,36 @@ export default async function AdminPage({
   const pending = organisers.filter((o) => o.organiserStatus === "PENDING").length;
 
   const cards = [
-    { label: "Volunteers", value: stats.users },
-    { label: "Organisers", value: stats.organisers },
-    { label: "Pending organisers", value: stats.pendingOrganisers, highlight: stats.pendingOrganisers > 0 },
-    { label: "Events", value: stats.events },
-    { label: "Registrations", value: stats.registrations },
+    { label: "Volunteers", value: stats.users, icon: <Users />, tone: "primary" as const },
+    { label: "Organisers", value: stats.organisers, icon: <UserCheck />, tone: "peacock" as const },
+    { label: "Pending organisers", value: stats.pendingOrganisers, icon: <ClipboardCheck />, tone: stats.pendingOrganisers > 0 ? ("warning" as const) : ("default" as const) },
+    { label: "Events", value: stats.events, icon: <CalendarDays />, tone: "leaf" as const },
+    { label: "Registrations", value: stats.registrations, icon: <Sprout />, tone: "default" as const },
   ];
 
   return (
     <div className="space-y-10">
-      <h1 className="text-2xl font-semibold">Admin</h1>
+      <PageHeader eyebrow="Platform" title="Admin" description="Keep GoodLoop safe and welcoming." />
 
-      <section aria-label="Platform stats" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <section aria-label="Platform stats" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {cards.map((c) => (
-          <Card key={c.label} className={c.highlight ? "border-amber-300 bg-amber-50" : undefined}>
-            <CardContent className="pt-6">
-              <p className="text-3xl font-bold">{c.value}</p>
-              <p className="text-sm text-muted-foreground">{c.label}</p>
-            </CardContent>
-          </Card>
+          <StatTile key={c.label} label={c.label} value={c.value} icon={c.icon} tone={c.tone} />
         ))}
       </section>
 
-      <nav aria-label="Moderation" className="flex flex-wrap gap-4 text-sm">
-        <Link href="/admin/reports" className="font-medium underline">
+      <nav aria-label="Moderation" className="flex flex-wrap gap-3 text-sm">
+        <Link href="/admin/reports" className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-card px-4 font-medium shadow-soft transition-colors hover:bg-accent">
+          <ShieldAlert className="h-4 w-4 text-primary" aria-hidden />
           Reports{mod.openReports > 0 ? ` (${mod.openReports} open)` : ""}
         </Link>
-        <Link href="/admin/audit" className="font-medium underline">Audit log</Link>
+        <Link href="/admin/audit" className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-card px-4 font-medium shadow-soft transition-colors hover:bg-accent">
+          <ScrollText className="h-4 w-4 text-peacock" aria-hidden />
+          Audit log
+        </Link>
       </nav>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">
+        <h2 className="text-h3">
           Organisations{" "}
           {mod.pendingOrgs > 0 && <span className="text-sm text-muted-foreground">({mod.pendingOrgs} pending)</span>}
         </h2>
@@ -68,19 +68,19 @@ export default async function AdminPage({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">
+        <h2 className="text-h3">
           Organisers {pending > 0 && <span className="text-sm text-muted-foreground">({pending} pending)</span>}
         </h2>
         <OrganiserTable organisers={organisers} />
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Events</h2>
+        <h2 className="text-h3">Events</h2>
         <EventTable events={events} />
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Users</h2>
+        <h2 className="text-h3">Users</h2>
         <form method="get" className="flex max-w-md gap-2" role="search">
           <Input name="q" defaultValue={q ?? ""} placeholder="Search by name or email" aria-label="Search users" />
           <Button type="submit" variant="outline">Search</Button>

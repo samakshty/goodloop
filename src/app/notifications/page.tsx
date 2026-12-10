@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
+import { EmptyState } from "@/components/brand";
+import { PageHeader } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { markAllNotificationsRead, markNotificationRead } from "@/features/notifications/actions";
@@ -21,25 +23,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Notifications</h1>
-        {hasUnread && (
-          <form action={markAllNotificationsRead}>
-            <Button type="submit" variant="outline" size="sm">Mark all as read</Button>
-          </form>
-        )}
-      </div>
+      <PageHeader
+        title="Notifications"
+        actions={
+          hasUnread ? (
+            <form action={markAllNotificationsRead}>
+              <Button type="submit" variant="outline" size="sm">Mark all as read</Button>
+            </form>
+          ) : undefined
+        }
+      />
 
       {items.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-10 text-center">
-          <p className="font-medium">You&apos;re all caught up.</p>
-          <p className="mt-1 text-sm text-muted-foreground">New activity from your organisations and events will appear here.</p>
-        </div>
+        <EmptyState title="You're all caught up." description="New activity from your organisations and events will appear here." />
       ) : (
         <ul className="space-y-3">
           {items.map((n) => (
             <li key={n.id}>
-              <Card className={cn(!n.readAt && "border-primary/40")}>
+              <Card className={cn(!n.readAt && "border-primary/40 bg-accent/50 shadow-soft")}>
                 <CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
                   <div className="min-w-0 space-y-1">
                     {n.href ? (

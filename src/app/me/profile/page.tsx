@@ -1,6 +1,6 @@
 // /me/profile: edit your name and change your password.
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/dashboard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { NameForm, PasswordForm } from "@/features/auth/ProfileForms";
 import { getCurrentUser } from "@/lib/session";
@@ -11,11 +11,8 @@ export default async function Page() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <div>
-        <Link href="/me" className="text-sm text-muted-foreground hover:underline">&larr; My registrations</Link>
-        <h1 className="mt-2 text-2xl font-semibold">Profile</h1>
-      </div>
-      <Card>
+      <PageHeader back={{ href: "/me", label: "My registrations" }} title="Profile" description="Your name and sign-in details." />
+      <Card variant="elevated">
         <CardHeader>
           <CardTitle as="h2" className="text-lg">Your details</CardTitle>
         </CardHeader>
@@ -23,7 +20,7 @@ export default async function Page() {
           <NameForm name={user.name ?? ""} email={user.email} />
         </CardContent>
       </Card>
-      <Card>
+      <Card variant="elevated">
         <CardHeader>
           <CardTitle as="h2" className="text-lg">Change password</CardTitle>
           <CardDescription>Use at least 8 characters.</CardDescription>

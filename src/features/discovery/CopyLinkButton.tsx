@@ -1,14 +1,22 @@
 "use client";
-// OWNER: Anousha. Copies the current page URL; falls back to the native share sheet / prompt.
+// OWNER: Anousha. Share button: native share sheet when available, otherwise copies the page URL.
 import { useState } from "react";
-import { Check, Link2 } from "lucide-react";
+import { Check, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function CopyLinkButton() {
+export function CopyLinkButton({ title }: { title?: string }) {
   const [copied, setCopied] = useState(false);
 
-  async function copy() {
+  async function share() {
     const url = window.location.href;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ url, title: title ?? document.title });
+        return;
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -20,9 +28,9 @@ export function CopyLinkButton() {
   }
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={copy}>
-      {copied ? <Check className="h-4 w-4" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
-      <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
+    <Button type="button" variant="outline" size="sm" onClick={share}>
+      {copied ? <Check className="h-4 w-4 text-success" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
+      <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
     </Button>
   );
 }

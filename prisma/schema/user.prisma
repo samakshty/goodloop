@@ -23,6 +23,11 @@ model User {
   organiserStatus OrganiserStatus @default(NONE)
   createdAt       DateTime        @default(now())
   bannedAt        DateTime?
+  // DPDP s.9 age gate. Adults only confirm 18+ (their date of birth is not kept); dateOfBirth is stored only for a minor under the guardian flow.
+  ageConfirmedAt  DateTime?
+  dateOfBirth     DateTime?
+  // Last sign-in; used only by the inactive-account retention rule.
+  lastActiveAt    DateTime?
 
   accounts Account[]
   sessions Session[]
@@ -42,6 +47,11 @@ model User {
   reports              Report[]             @relation("ReportReporter")
   auditLogs            AuditLog[]           @relation("AuditActor")
   attendancesRecorded  Attendance[]         @relation("AttendanceRecorder")
+
+  // DPDP records (consent.prisma)
+  consents   ConsentRecord[] @relation("ConsentUser")
+  grievances Grievance[]     @relation("GrievanceUser")
+  nominee    Nominee?        @relation("NomineeUser")
 }
 
 model Account {
