@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- The tip sits on the bottom edge, so a bottom anchor marks the exact spot. -->
+    <path
+        android:fillColor="#B4531A"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1"
+        android:pathData="M12,1C7.6,1 4,4.5 4,8.9C4,14.8 12,24 12,24C12,24 20,14.8 20,8.9C20,4.5 16.4,1 12,1Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,6a3,3 0,1 0,0 6a3,3 0,1 0,0 -6Z" />
+</vector>

@@ -17,9 +17,9 @@ jobs:
     name: Build APK
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      ANDROID_VERSION_CODE: ${{ github.run_number }}
     steps:
+      # Above every earlier build, so phones accept the update.
+      - run: echo "ANDROID_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:

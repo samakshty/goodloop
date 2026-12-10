@@ -1,27 +1,26 @@
-// GoodLoop for Android: a Trusted Web Activity that runs the live website full screen, with its notifications.
+// GoodLoop for Android: a native Kotlin + Jetpack Compose app that talks to the website's /api/mobile/v1.
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
-// The website the app opens. Change it here (and rebuild) if the site moves to another domain.
-def host = 'goodloop-pi.vercel.app'
+// The server the app talks to. For local testing: -PapiUrl=http://10.0.2.2:3200
+def apiUrl = findProperty('apiUrl') ?: 'https://goodloop-pi.vercel.app'
 def keystore = System.getenv('ANDROID_KEYSTORE_PATH')
 
 android {
-    namespace 'app.goodloop.twa'
+    namespace 'app.goodloop'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'app.goodloop.twa'
-        minSdk 24
+        applicationId 'app.goodloop.twa' // unchanged so existing installs update in place
+        minSdk 26
         targetSdk 36
-        versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '1') as Integer)
-        versionName '1.0'
-
-        resValue 'string', 'hostName', host
-        resValue 'string', 'launchUrl', "https://${host}/"
-        resValue 'string', 'assetStatements',
-            "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${host}\\\"}}]"
+        versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '100') as Integer)
+        versionName '2.0.0'
+        buildConfigField 'String', 'API_URL', "\"${apiUrl}\""
+        manifestPlaceholders = [cleartext: apiUrl.startsWith('http://').toString()]
     }
 
     signingConfigs {
@@ -38,11 +37,31 @@ android {
     buildTypes {
         release {
             minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
             if (keystore) signingConfig signingConfigs.release
         }
+    }
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
     }
 }
 
 dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    implementation platform('androidx.compose:compose-bom:2025.01.00')
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.activity:activity-compose:1.10.0'
+    implementation 'androidx.navigation:navigation-compose:2.8.5'
+    implementation 'androidx.work:work-runtime-ktx:2.10.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
 }

@@ -1,13 +1,25 @@
 # GoodLoop on Android
 
-The Android app is a Trusted Web Activity (`android/`): it runs the live website full screen, so a normal web
-deploy updates the app too. Notifications are Web Push, shown by Android as the app's own. The same push works
-in Chrome and other browsers without the app.
+A native app (Kotlin and Jetpack Compose) in `android/`. It talks to the website's `/api/mobile/v1`:
+
+- `GET /api/mobile/v1/data/...` returns what each screen shows, behind the same guards as the web pages.
+- `POST /api/mobile/v1/action/<name>` runs the website's own Server Actions (only the listed ones), so validation
+  and permissions are shared. Login uses the same session cookie as the website.
+
+A new web feature needs a screen in the app too; deploying the website alone does not add it.
+
+## Run it locally
+
+Start the website on port 3200 with a local or personal Neon database, then:
+
+    cd android && gradle :app:installDebug -PapiUrl=http://10.0.2.2:3200
+
+`10.0.2.2` is how the Android emulator reaches your computer.
 
 ## One-time setup
 
-1. **Push keys.** Run `pnpm exec web-push generate-vapid-keys`. In Vercel, set `VAPID_PUBLIC_KEY`,
-   `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` plus a contact address). Redeploy.
+1. **Push keys** (browser notifications only). Run `pnpm exec web-push generate-vapid-keys`. In Vercel, set
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` plus a contact address). Redeploy.
 2. **Signing key.** Run this outside the repository and keep the file and password safe. If you lose them,
    installed copies can never be updated.
 
@@ -15,12 +27,11 @@ in Chrome and other browsers without the app.
 
 3. **GitHub secrets** (Settings > Secrets and variables > Actions): `ANDROID_KEYSTORE_BASE64`
    (`base64 -w0 goodloop-release.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`. The key alias is `goodloop`.
-4. **Link the app to the site.** Get the fingerprint with
+4. **Link the app to the site** (so invite links open in the app). Get the fingerprint with
    `keytool -list -v -keystore goodloop-release.jks -alias goodloop` (the `SHA256:` line), set it as
    `ANDROID_CERT_SHA256` in Vercel and redeploy. Check `/.well-known/assetlinks.json` shows it.
-   Without this the app shows a browser address bar and notifications appear as Chrome's.
 
-The app needs Android 7.0 or newer.
+The app needs Android 8.0 or newer.
 
 ## Build and share
 
@@ -33,14 +44,12 @@ Run the **Android app** workflow (Actions tab) and download the `goodloop-androi
   so add Play's app signing SHA-256 to `ANDROID_CERT_SHA256` (comma separated).
 
 The package name `app.goodloop.twa` cannot be changed after publishing. If the site moves to a new domain,
-change `host` in `android/app/build.gradle` and release a new build.
+change `apiUrl` in `android/app/build.gradle` and the invite link host in `AndroidManifest.xml`.
 
-## Turning notifications on
+## Notifications
 
-Each person presses **Turn on** under Notifications (or Privacy settings) on each device. This records the
-`PUSH_NOTIFICATIONS` consent. Logging out stops notifications to that device.
+There is no Firebase project. When someone turns on **Notify me on this phone**, the app checks for unread
+notifications about every 15 minutes, so alerts can be late, and some phones delay them further to save battery.
+Browser users get instant Web Push after pressing **Turn on** on the website.
 
-## What triggers a notification
-
-Announcements, join decisions, role changes, organisation verification changes and the other in-app
-notification types. There are no event reminders yet.
+There are no event reminders yet.
