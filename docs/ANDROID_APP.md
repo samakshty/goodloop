@@ -16,6 +16,31 @@ rights, organiser tools, organisation management and platform admin.
 Neither the app nor the website creates organisations on the spot. A group registers by choosing **Organisation** at sign-up and giving
 its name, state, district, phone number, Darpan ID and sector; it stays hidden until a platform admin approves it.
 
+## Screens
+
+From a debug build on an emulator with made-up demo data.
+
+<table>
+<tr>
+<td align="center" valign="top" width="25%"><img src="screenshots/22-app-events.png" alt="Events"><br><sub>Events</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/23-app-map.png" alt="Map"><br><sub>Map</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/45-app-event.png" alt="Event"><br><sub>Event</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/46-app-organisations.png" alt="Organisations"><br><sub>Organisations</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><img src="screenshots/47-app-organisation.png" alt="Organisation"><br><sub>Organisation</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/48-app-announcements.png" alt="Announcements"><br><sub>Announcements</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/49-app-chat.png" alt="Chat"><br><sub>Chat</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/50-app-my-seva.png" alt="My seva"><br><sub>My seva</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><img src="screenshots/51-app-notifications.png" alt="Notifications"><br><sub>Notifications</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/52-app-admin.png" alt="Platform admin"><br><sub>Platform admin</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/24-app-org-signup.png" alt="Organisation sign-up"><br><sub>Organisation sign-up</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/53-app-dark.png" alt="Dark mode"><br><sub>Dark mode</sub></td>
+</tr>
+</table>
+
 ## Run it locally
 
 Start the website on port 3200 with a local or personal Neon database, then:

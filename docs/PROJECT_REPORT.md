@@ -40,7 +40,7 @@ GoodLoop is a web platform, in the spirit of Luma but built for **social good**,
 1. **Discovery and registration (built).** Volunteers browse, search, filter and map events, then register interest. Approved organisers publish and manage events and see who registered. Admins moderate.
 2. **Organisations (built).** Welfare groups register an organisation, which gets a public profile once approved. People join it (openly, by request or by invite). Organisation admins post announcements, members chat in a members-only channel, and events and drives live under the organisation, with goals and volunteer hours. Platform admins verify organisations and moderate content.
 
-**Status at this submission.** Layer 1 is complete, live and tested. Layer 2 is implemented per `docs/PLAN_ORGANISATIONS.md` (phases 0 to 5, 36 issues), merged and deployed. Since then the interface was redesigned with Hindi accents, privacy features for the DPDP Act 2023 were added, organisations now submit registration details, and a native Android app was released. 560 unit tests pass across 29 files.
+**Status at this submission.** Layer 1 is complete, live and tested. Layer 2 is implemented per `docs/PLAN_ORGANISATIONS.md` (phases 0 to 5, 36 issues), merged and deployed. Since then the interface was redesigned with Hindi accents, privacy features for the DPDP Act 2023 were added, organisations now submit registration details, a native Android app was released, and an interface consistency pass added dark mode, inline form feedback and an About page. 560 unit tests pass across 29 files.
 
 > **Scope note.** The cause list in the database is `ENVIRONMENT, EDUCATION, HEALTH, COMMUNITY, ANIMALS, OTHER`. Blood donation maps to HEALTH and food and clothes drives to COMMUNITY. Drive goals (for example "200 units of blood collected") are a separate per-event record (`Drive`, issue #93) rather than new categories.
 
@@ -668,25 +668,25 @@ The prototype is **live** at https://goodloop-pi.vercel.app, connected to the pr
 | Registration | Register and cancel from the event page, capacity and ended-event rules, My registrations with upcoming and past tabs (12, 13) |
 | Organiser area | Dashboard with stats, create and edit with a map pin, publish, unpublish, cancel, duplicate, delete with confirmation, volunteer roster with CSV export, pending and rejected screens (16, 17, 21, 18) |
 | Admin | Platform stats, approve or reject organisers, remove events, user search (19) |
-| Platform | Responsive layout with mobile menu, accessible navigation, 404, error and loading pages, SEO metadata, sitemap and a share image (9 to 11) |
+| Platform | Light and dark mode, About page, responsive layout with mobile menu, accessible navigation, 404, error and loading pages, SEO metadata, sitemap and a share image (9 to 11) |
 | Data | 8 seeded demo events, two migrations applied, rotated demo-account passwords |
 
 **Organisations platform (merged and deployed).** Organisations with directory, profiles, join policies and invite links; member, request and settings management; announcements, feed and notifications; members-only chat with moderation; verification, reports and audit log; privacy export and deletion; drives, hours and analytics. Full route list and decisions: `docs/PLAN_ORGANISATIONS.md` section 12.
 
 **Android app (released).** Releases are published on GitHub (2.0.1 or newer; 2.0.0 cannot register organisations). See section 9.7 and `docs/ANDROID_APP.md`.
 
-**Known gaps:** no volunteer certificate (hours export is CSV); the organisation screens are not fully verified in a web browser; the new privacy wording for organisation registration needs legal and translator review; past events are still listed in discovery; no database-backed permission tests; chat polling load not measured. A manual test checklist is in `docs/ORGANISATIONS_TESTING.md`.
+**Known gaps:** no volunteer certificate (hours export is CSV); not every organisation action has been tried by hand in a web browser; on a phone the organiser dashboard scrolls slightly sideways; the new privacy wording for organisation registration needs legal and translator review; past events are still listed in discovery; no database-backed permission tests; chat polling load not measured. A manual test checklist is in `docs/ORGANISATIONS_TESTING.md`.
 
 ---
 
 ## 9. Test cases and initial validation
 
 ### 9.1 Automated checks (run on every pull request)
-`prisma validate`, ESLint, TypeScript typecheck, **18 unit tests** (Vitest) and `next build`. All pass on `main`. Unit tests cover the ranking function (10), the CSV formula-injection guard (3) and the discovery queries (5). The ranking code was deliberately broken twice (ignoring cause affinity, and not pushing registered events last), and each break made exactly the matching test fail, so these tests do not pass vacuously. A pull request also gets a Vercel preview build.
+`prisma validate`, ESLint, TypeScript typecheck, **560 unit tests** in 29 files (Vitest) and `next build`. All must pass before a merge, and a pull request also gets a Vercel preview build. The first 18 tests covered ranking, the CSV formula-injection guard and discovery queries; the ranking code was deliberately broken twice, and each break made exactly the matching test fail, so those tests do not pass vacuously.
 
 ### 9.2 Scripted end-to-end and validation results
 
-These ran against the real Neon database and the live site, with throwaway accounts and events that were deleted afterwards. The scripts are throwaway and are not committed; converting them into repository tests is the first task of the next phase (#63).
+These ran on 19 November 2026 (the MVP) against the real Neon database and the live site, with throwaway accounts and events that were deleted afterwards. The scripts are throwaway and are not committed; converting them into repository tests is the first task of the next phase (#63).
 
 | Suite | Result | What it covered |
 |---|---|---|
@@ -727,7 +727,7 @@ The strongest evidence is the authorization bug found in code review of PR #58 a
 
 ### 9.5 Organisations testing: status and plan
 
-**Status:** 560 unit tests in 29 files pass (permission matrix, join and invite rules, status transitions, chat limits, audit entries, notification logic and email sender, privacy rules, drives, hours, analytics, feed). Database-backed tests and the web browser walkthrough are not done; use `docs/ORGANISATIONS_TESTING.md`.
+**Status:** 560 unit tests in 29 files pass (permission matrix, join and invite rules, status transitions, chat limits, audit entries, notification logic and email sender, privacy rules, drives, hours, analytics, feed). The organisation pages render in a web browser (section 14), but database-backed tests and the full action-by-action walkthrough are not done; use `docs/ORGANISATIONS_TESTING.md`.
 
 **Plan:**
 - **Permission matrix tests:** a table-driven test for every role by action cell in Appendix A (15 actions across 7 subjects), run against a dedicated Neon test branch that tests refuse to run against production (#63, #65).
@@ -745,6 +745,8 @@ Checked by hand on an Android emulator with the signed release build: sign-up, l
 ![22. Android events](screenshots/22-app-events.png)
 ![23. Android map](screenshots/23-app-map.png)
 ![24. Android organisation sign-up](screenshots/24-app-org-signup.png)
+
+More app screens are in section 14.
 
 ---
 
@@ -822,15 +824,15 @@ Measured with `curl` against the live site on 19 November 2026 from one location
 
 | Member | Merged PRs | Main contributions |
 |---|---|---|
-| Saransh | 21 | Setup and deployment, auth and profile, admin, registrations, maps, design system, landing page, seed, tests, SEO, security and accessibility fixes, plan and report, organisations platform, DPDP compliance, Android app |
-| Aditya | 3 | Event model, organiser dashboard and forms, event status and duplication, roster and CSV export, security and accessibility fixes (#33, #58, #111) |
-| Anousha | 4 | Discovery UI, search, sort, pagination, event page redesign, calendar download, Recommended sort, organisation registration details and donation notice (#31, #102, #110, #121) |
+| Saransh | 22 | Setup and deployment, auth and profile, admin, registrations, maps, design system, landing page, seed, tests, SEO, security and accessibility fixes, plan and report, organisations platform, DPDP compliance, Android app |
+| Aditya | 4 | Event model, organiser dashboard and forms, event status and duplication, roster and CSV export, security and accessibility fixes interface consistency, accessibility and form feedback pass (#33, #58, #111, #124) |
+| Anousha | 5 | Discovery UI, search, sort, pagination, event page redesign, calendar download, Recommended sort, organisation registration details and donation notice (#31, #102, #110, #121) |
 | Samaksh | 2 | Milestone 2 LaTeX report compilation, evaluation presentation deck, SDG/rubric alignment, and live deployment UAT|
  
 
 ### 13.3 Remaining for the final evaluation
 
-**Status (10 December 2026):** all phases 0 to 5 (#62 to #97), the redesign, the DPDP work and the Android app are merged into `main`. What remains is the web browser walkthrough (`docs/ORGANISATIONS_TESTING.md`), website screenshots of the newer pages, and the known gaps in section 8. The table and phase plan below are the original plan, kept for reference.
+**Status (10 December 2026):** all phases 0 to 5 (#62 to #97), the redesign, the DPDP work and the Android app are merged into `main`. What remains is the action-by-action web browser walkthrough (`docs/ORGANISATIONS_TESTING.md`) and the known gaps in section 8. The table and phase plan below are the original plan, kept for reference.
 
 **MVP follow-ups**
 
@@ -863,33 +865,36 @@ Total: 36 issues (9 S, 22 M, 5 L). Suggested owners: Saransh for the schema, per
 
 ## 14. Screenshots and demo evidence
 
-All screenshots were captured from the live site with headless Chromium on 19 November 2026. The admin screenshot is cropped above the user list so no private email addresses appear. Counts on the admin and roster screens include one throwaway demo volunteer that was deleted after capture.
+Captured on 10 December 2026 with headless Chromium (website) and an Android emulator (app) from a local build of the code with made-up demo data, so no real person's details appear.
 
 **Public pages**
 
-![1. Landing page hero](screenshots/01-landing.png)
-*1. Landing page: hero with a live product preview and the causes strip.*
+![1. Landing page](screenshots/01-landing.png)
+*1. Landing page: hero.*
 
-![2. Landing page features](screenshots/02-landing-features.png)
-*2. Landing page: features and how it works.*
+![2. Landing page causes](screenshots/02-landing-features.png)
+*2. Landing page: live counts and causes.*
 
 ![3. Events list](screenshots/03-events-list.png)
-*3. `/events`: search, filters, sort and event cards.*
+*3. `/events`: search, filters, sort and the donation notice.*
 
 ![4. Events map](screenshots/04-events-map.png)
 *4. `/events`: every event on an OpenStreetMap map.*
 
 ![5. Filtered events](screenshots/05-events-filtered.png)
-*5. Filters in the URL (`?cause=HEALTH`), a shareable link.*
+*5. Filters in the URL (`?cause=ENVIRONMENT`), a shareable link.*
 
 ![6. Event page](screenshots/06-event-detail.png)
-*6. Event page: details, spots left, register button, organiser card, add to calendar and copy link.*
+*6. Event page with drive progress and the join panel.*
 
 ![20. Map popup](screenshots/20-map-popup.png)
-*20. Map popup showing cause, linked title, date and address.*
+*20. Map popup with cause, linked title, date and address.*
 
 ![7. Sign-up](screenshots/07-signup.png)
-*7. Sign-up page.*
+*7. Sign-up as a volunteer.*
+
+![43. Organisation sign-up](screenshots/43-organisation-signup.png)
+*43. Sign-up as an organisation, with registration details and the privacy notice.*
 
 ![8. Login](screenshots/08-login.png)
 *8. Login page.*
@@ -897,18 +902,32 @@ All screenshots were captured from the live site with headless Chromium on 19 No
 ![9. Not found](screenshots/09-not-found.png)
 *9. Custom 404 page.*
 
-**Mobile**
+![38. About](screenshots/38-about.png)
+*38. About page.*
+
+![39. Privacy policy](screenshots/39-privacy.png)
+*39. Privacy policy, in English and Hindi.*
+
+**Mobile web**
 
 ![10. Mobile menu](screenshots/10-mobile-menu.png)
-*10. Mobile navigation menu.*
+*10. Mobile navigation menu with the dark mode switch.*
 
 ![11. Mobile events](screenshots/11-mobile-events.png)
-*11. Events list on a phone-sized screen.*
+*11. Events on a phone-sized screen.*
+
+**Dark mode**
+
+![41. Dark landing](screenshots/41-dark-landing.png)
+*41. Landing page in dark mode.*
+
+![42. Dark events](screenshots/42-dark-events.png)
+*42. Events in dark mode.*
 
 **Volunteer**
 
 ![12. Registered](screenshots/12-event-registered.png)
-*12. After registering: "You're registered", cancel option and spots taken.*
+*12. Event page for a signed-in, registered volunteer.*
 
 ![13. My registrations](screenshots/13-my-registrations.png)
 *13. My registrations with upcoming and past tabs.*
@@ -917,7 +936,48 @@ All screenshots were captured from the live site with headless Chromium on 19 No
 *14. Profile: edit name and change password.*
 
 ![15. User menu](screenshots/15-user-menu.png)
-*15. User menu showing name, role and sign out.*
+*15. User menu.*
+
+![40. Privacy settings](screenshots/40-privacy-settings.png)
+*40. Privacy settings: consents and member list visibility.*
+
+**Organisations**
+
+![25. Organisation directory](screenshots/25-organisations.png)
+*25. Organisation directory.*
+
+![26. Organisation profile](screenshots/26-organisation-profile.png)
+*26. Organisation profile.*
+
+![27. Announcements](screenshots/27-announcements.png)
+*27. Announcements, with a pinned post.*
+
+![28. Chat](screenshots/28-chat.png)
+*28. Members-only chat, including a message removed by moderation.*
+
+![35. Feed](screenshots/35-feed.png)
+*35. Feed from the organisations a member belongs to.*
+
+![34. Notifications](screenshots/34-notifications.png)
+*34. Notifications.*
+
+![29. Members](screenshots/29-members.png)
+*29. Member management: roles, ban and remove.*
+
+![30. Invite links](screenshots/30-invite-links.png)
+*30. Invite links.*
+
+![31. Drives](screenshots/31-drives.png)
+*31. Drives and goals.*
+
+![32. Volunteer hours](screenshots/32-volunteer-hours.png)
+*32. Attendance and volunteer hours.*
+
+![33. Analytics](screenshots/33-analytics.png)
+*33. Organisation analytics.*
+
+![44. Audit log](screenshots/44-audit-log.png)
+*44. Organisation audit log.*
 
 **Organiser**
 
@@ -928,15 +988,44 @@ All screenshots were captured from the live site with headless Chromium on 19 No
 *17. Create event form.*
 
 ![21. Location picker](screenshots/21-location-picker.png)
-*21. Click-to-pin location picker with the chosen coordinates.*
+*21. Click-to-pin location picker, with a keyboard option for coordinates.*
 
 ![18. Roster](screenshots/18-event-roster.png)
 *18. Volunteer roster with CSV export and remove controls.*
 
-**Admin**
+**Platform admin**
 
-![19. Admin panel](screenshots/19-admin-panel.png)
-*19. Admin panel: platform stats, organiser approval and event removal (user list cropped).*
+![19. Admin console](screenshots/19-admin-panel.png)
+*19. Admin console: platform stats and tabs.*
+
+![36. Organisation verification](screenshots/36-admin-organisations.png)
+*36. Registration details beside the verify and reject controls.*
+
+![37. Reports](screenshots/37-admin-reports.png)
+*37. Reports queue.*
+
+**Android app**
+
+<table>
+<tr>
+<td align="center" valign="top" width="25%"><img src="screenshots/22-app-events.png" alt="22. Events"><br><sub>22. Events</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/23-app-map.png" alt="23. Map"><br><sub>23. Map</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/45-app-event.png" alt="45. Event"><br><sub>45. Event</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/46-app-organisations.png" alt="46. Organisations"><br><sub>46. Organisations</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><img src="screenshots/47-app-organisation.png" alt="47. Organisation"><br><sub>47. Organisation</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/48-app-announcements.png" alt="48. Announcements"><br><sub>48. Announcements</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/49-app-chat.png" alt="49. Chat"><br><sub>49. Chat</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/50-app-my-seva.png" alt="50. My seva"><br><sub>50. My seva</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><img src="screenshots/51-app-notifications.png" alt="51. Notifications"><br><sub>51. Notifications</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/52-app-admin.png" alt="52. Platform admin"><br><sub>52. Platform admin</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/24-app-org-signup.png" alt="24. Organisation sign-up"><br><sub>24. Organisation sign-up</sub></td>
+<td align="center" valign="top" width="25%"><img src="screenshots/53-app-dark.png" alt="53. Dark mode"><br><sub>53. Dark mode</sub></td>
+</tr>
+</table>
 
 **Other evidence**
 - Live site: https://goodloop-pi.vercel.app

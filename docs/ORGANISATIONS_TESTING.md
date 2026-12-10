@@ -1,6 +1,23 @@
 # Organisations: manual test checklist
 
-Automated tests cover the pure rules (`pnpm test`: permission matrix, join and invite rules, chat limits, status transitions, audit entries, notifications, drives, hours, analytics, feed). This checklist covers what they cannot: the screens, run in a real browser. The boxes below have not been walked through in a web browser. Several of the same flows (creating announcements and chat, management screens, admin verification list) have been opened in the Android app on an emulator.
+Automated tests cover the pure rules (`pnpm test`: permission matrix, join and invite rules, chat limits, status transitions, audit entries, notifications, drives, hours, analytics, feed). This checklist covers what they cannot: the screens, run in a real browser. The boxes below have not been walked through in a web browser, although the pages themselves load there with demo data. Several of the same flows (creating announcements and chat, management screens, admin verification list) have been opened in the Android app on an emulator.
+
+## What the screens look like
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="screenshots/36-admin-organisations.png" alt="Verification"><br><sub>Verification</sub></td>
+<td align="center" valign="top" width="50%"><img src="screenshots/29-members.png" alt="Members"><br><sub>Members</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="screenshots/30-invite-links.png" alt="Invite links"><br><sub>Invite links</sub></td>
+<td align="center" valign="top" width="50%"><img src="screenshots/28-chat.png" alt="Chat"><br><sub>Chat</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="screenshots/32-volunteer-hours.png" alt="Hours"><br><sub>Hours</sub></td>
+<td align="center" valign="top" width="50%"><img src="screenshots/37-admin-reports.png" alt="Reports"><br><sub>Reports</sub></td>
+</tr>
+</table>
 
 ## Setup
 
@@ -54,6 +71,6 @@ Automated tests cover the pure rules (`pnpm test`: permission matrix, join and i
 
 - No unsubscribe link inside emails (the email consent can be withdrawn at `/me/privacy`).
 - No volunteer certificate (hours export is CSV only).
-- Not verified in a web browser; no website screenshots of the organisation pages yet (issue #97 asks for them).
+- The actions above are not verified by hand in a web browser.
 - `prisma/schema/migrations/20261210000000_safety` was written by hand. Run `prisma migrate dev` against a dev Neon branch and confirm there is no drift before trusting it.
 - No database-backed permission tests; chat polling load not measured.

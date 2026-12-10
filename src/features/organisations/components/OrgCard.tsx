@@ -24,18 +24,14 @@ export function OrgAvatar({
   const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   if (logoUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={logoUrl} alt="" className={cn("rounded-2xl bg-card object-cover", className)} />;
+    return <img src={logoUrl} alt="" className={cn("relative rounded-2xl bg-card object-cover", className)} />;
   }
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "flex items-center justify-center rounded-2xl font-heading font-semibold",
-        cause ? AVATAR_TINT[brandCause(cause)] : "bg-accent text-accent-foreground",
-        className,
-      )}
-    >
-      {initials}
+    // `relative` keeps the avatar above the banner it overlaps; the solid card layer stops the banner showing through the tint.
+    <span aria-hidden className={cn("relative flex rounded-2xl bg-card font-heading font-semibold", className)}>
+      <span className={cn("flex h-full w-full items-center justify-center rounded-[inherit]", cause ? AVATAR_TINT[brandCause(cause)] : "bg-accent text-accent-foreground")}>
+        {initials}
+      </span>
     </span>
   );
 }

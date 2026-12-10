@@ -40,18 +40,92 @@ Local welfare drives are advertised through scattered chat groups and posters, s
 - Organisation registration: state, district, phone number, Darpan ID and sector, checked by an admin before the organisation goes public
 - Donation safety notice wherever people may be asked for money
 - Privacy rights under India's DPDP Act 2023: itemised notice in English and Hindi, separate consents you can withdraw, data download, account deletion, nominee and grievance form
-- Warm Indian visual identity with Hindi accents, responsive and accessible with a mobile menu
+- Warm Indian visual identity with Hindi accents, light and dark mode, responsive and accessible with a mobile menu
+- Inline form feedback and two-step confirmation for destructive actions
 - Native Android app, plus browser push notifications
 
-**Status:** the website, the organisations platform and the Android app are on `main` and the website is live. The organisation screens have been walked through in the Android app on an emulator, but not fully in a web browser: see the [manual test checklist](docs/ORGANISATIONS_TESTING.md).
+**Status:** the website, the organisations platform and the Android app are on `main` and the website is live. The organisation screens have been opened in a web browser with demo data and used in the Android app on an emulator, but not every action has been tried by hand: see the [manual test checklist](docs/ORGANISATIONS_TESTING.md).
+
+## Screenshots
+
+Captured from a local build with made-up demo data.
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/01-landing.png" alt="Home page"><br><sub>Home page</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/03-events-list.png" alt="Find events: search and filters"><br><sub>Find events: search and filters</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/06-event-detail.png" alt="Event page with drive progress"><br><sub>Event page with drive progress</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/04-events-map.png" alt="Events on the map"><br><sub>Events on the map</sub></td>
+</tr>
+</table>
+
+**Organisations**
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/25-organisations.png" alt="Directory"><br><sub>Directory</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/26-organisation-profile.png" alt="Organisation profile"><br><sub>Organisation profile</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/28-chat.png" alt="Members-only chat"><br><sub>Members-only chat</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/27-announcements.png" alt="Announcements"><br><sub>Announcements</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/31-drives.png" alt="Drives and goals"><br><sub>Drives and goals</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/33-analytics.png" alt="Analytics"><br><sub>Analytics</sub></td>
+</tr>
+</table>
+
+**Organisers and admins**
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/16-organiser-dashboard.png" alt="Organiser dashboard"><br><sub>Organiser dashboard</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/29-members.png" alt="Member management"><br><sub>Member management</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/36-admin-organisations.png" alt="Admin: verify an organisation"><br><sub>Admin: verify an organisation</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/37-admin-reports.png" alt="Admin: reports"><br><sub>Admin: reports</sub></td>
+</tr>
+</table>
+
+**Dark mode and phones**
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/41-dark-landing.png" alt="Dark mode"><br><sub>Dark mode</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/42-dark-events.png" alt="Dark mode: events"><br><sub>Dark mode: events</sub></td>
+</tr>
+</table>
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/11-mobile-events.png" alt="Events on a phone"><br><sub>Events on a phone</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/10-mobile-menu.png" alt="Mobile menu"><br><sub>Mobile menu</sub></td>
+</tr>
+</table>
+
+Every screen is in section 14 of the [project report](docs/PROJECT_REPORT.md#14-screenshots-and-demo-evidence).
 
 ## Android app
 
 Download the APK from the [latest release](https://github.com/Saransh-Jainbu/goodloop/releases/latest) (Android 8 or newer) and allow installs from your browser when asked. It is a native Kotlin and Jetpack Compose app that uses the same accounts, rules and data as the website. Notifications are checked about every 15 minutes. Build and release steps: [docs/ANDROID_APP.md](docs/ANDROID_APP.md).
 
-| Events | Map | Organisation sign-up |
-|---|---|---|
-| ![Events in the Android app](docs/screenshots/22-app-events.png) | ![Event map in the Android app](docs/screenshots/23-app-map.png) | ![Organisation sign-up in the Android app](docs/screenshots/24-app-org-signup.png) |
+<table>
+<tr>
+<td align="center" valign="top" width="25%"><img src="docs/screenshots/22-app-events.png" alt="Events"><br><sub>Events</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/screenshots/45-app-event.png" alt="Event"><br><sub>Event</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/screenshots/23-app-map.png" alt="Map"><br><sub>Map</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/screenshots/47-app-organisation.png" alt="Organisation"><br><sub>Organisation</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><img src="docs/screenshots/49-app-chat.png" alt="Chat"><br><sub>Chat</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/screenshots/50-app-my-seva.png" alt="My seva"><br><sub>My seva</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/screenshots/24-app-org-signup.png" alt="Organisation sign-up"><br><sub>Organisation sign-up</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/screenshots/53-app-dark.png" alt="Dark mode"><br><sub>Dark mode</sub></td>
+</tr>
+</table>
 
 ## Tech stack
 

@@ -2,6 +2,19 @@
 
 Warm, hopeful, community-first. Cream paper, saffron (primary), peacock teal, indigo, terracotta and leaf green. Tokens live in `src/app/globals.css` (HSL triplets, `.dark` overrides) and `tailwind.config.ts`.
 
+## At a glance
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="screenshots/01-landing.png" alt="Light"><br><sub>Light</sub></td>
+<td align="center" valign="top" width="50%"><img src="screenshots/41-dark-landing.png" alt="Dark"><br><sub>Dark</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="screenshots/03-events-list.png" alt="Events, light"><br><sub>Events, light</sub></td>
+<td align="center" valign="top" width="50%"><img src="screenshots/42-dark-events.png" alt="Events, dark"><br><sub>Events, dark</sub></td>
+</tr>
+</table>
+
 ## Palette
 
 | Token | Tailwind | Role |
@@ -76,7 +89,9 @@ Scale (fluid): `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-lead`, `te
 - `Button` variants: default, **warm** (gradient + glow, hero CTA), **soft**, **brand** (peacock), outline, secondary, ghost, link, destructive; sizes default/sm/lg/icon.
 - `Badge` variants: default, secondary, outline, success, warning, **info**, destructive, `cause-blood|food|clothes|education|environment|health|animals|community`. `badgeVariants` is exported.
 - `Card` gains `variant`: default | elevated | soft | glass | warm. Inside `<a>`, hover lifts.
-- `Input`: card background, soft 4px focus halo.
+- `Input`, `Select`, `Textarea`: card background, soft 4px focus halo; use these instead of bare form elements.
+- `ConfirmActionButton` (`confirm-action.tsx`): two-step inline confirmation for destructive actions, instead of `window.confirm`.
+- `ThemeToggle` (`src/components/ThemeToggle.tsx`): switches dark mode and remembers it in `localStorage` (`goodloop-theme`).
 
 `src/components/brand` (import from `@/components/brand`)
 - `CauseBadge {cause, label?, showEmoji?, showHindi?}`; `CAUSES` map (label, hindi, emoji); `causeFromText(text)` heuristic.

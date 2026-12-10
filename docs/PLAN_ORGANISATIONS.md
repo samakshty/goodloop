@@ -338,6 +338,17 @@ Decision: polling now (every 4 s while the tab is visible, exponential back-off 
 
 ## 12. As built: decisions, routes, audit actions, environment
 
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="screenshots/26-organisation-profile.png" alt="Profile"><br><sub>Profile</sub></td>
+<td align="center" valign="top" width="50%"><img src="screenshots/27-announcements.png" alt="Announcements"><br><sub>Announcements</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="screenshots/31-drives.png" alt="Drives"><br><sub>Drives</sub></td>
+<td align="center" valign="top" width="50%"><img src="screenshots/33-analytics.png" alt="Analytics"><br><sub>Analytics</sub></td>
+</tr>
+</table>
+
 ### Decisions made during implementation
 
 - **Four organisation roles, not five.** The proposed org-level "Organiser" role was dropped. Admins and owners manage the organisation's events. Attaching an event to an organisation requires being an ACTIVE ADMIN or OWNER of a non-archived organisation (`canAttachEventToOrg`); the platform `ORGANISER` role still gates who may create listings.

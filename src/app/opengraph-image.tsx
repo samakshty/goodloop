@@ -20,8 +20,8 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          color: "white",
-          background: "linear-gradient(135deg, #03130e 0%, #064e3b 55%, #0f8a5f 100%)",
+          color: "#251a14",
+          background: "linear-gradient(135deg, #fbf8f3 0%, #fbf1e0 55%, #fadba6 100%)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -29,8 +29,8 @@ export default async function OpenGraphImage() {
           <img src={logo} alt="" width={76} height={76} style={{ borderRadius: 22 }} />
           <div style={{ fontSize: 48, fontWeight: 700 }}>{SITE_NAME}</div>
         </div>
-        <div style={{ fontSize: 88, fontWeight: 800, marginTop: 48, lineHeight: 1.05 }}>{SITE_TAGLINE}</div>
-        <div style={{ fontSize: 34, marginTop: 28, color: "#a7f3d0", maxWidth: 900 }}>
+        <div style={{ fontSize: 88, fontWeight: 800, marginTop: 48, lineHeight: 1.05, color: "#a73f11" }}>{SITE_TAGLINE}</div>
+        <div style={{ fontSize: 34, marginTop: 28, color: "#665750", maxWidth: 900 }}>
           Find and join local volunteering: blood donation camps, food and clothes drives, clean-ups and more.
         </div>
       </div>

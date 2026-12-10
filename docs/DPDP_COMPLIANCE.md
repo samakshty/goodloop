@@ -2,6 +2,16 @@
 
 **This is an engineering implementation and checklist, not legal advice.** It reflects our understanding of the Digital Personal Data Protection Act, 2023 and the DPDP Rules 2025. Rule numbers and timelines should be confirmed by a lawyer before launch. GoodLoop is a **Data Fiduciary**; Vercel, Neon and Resend are **Data Processors**. We do not assume we are a Significant Data Fiduciary.
 
+## Where users see it
+
+<table>
+<tr>
+<td align="center" valign="top" width="33%"><img src="screenshots/43-organisation-signup.png" alt="Notice and consents at sign-up"><br><sub>Notice and consents at sign-up</sub></td>
+<td align="center" valign="top" width="33%"><img src="screenshots/39-privacy.png" alt="Privacy policy"><br><sub>Privacy policy</sub></td>
+<td align="center" valign="top" width="33%"><img src="screenshots/40-privacy-settings.png" alt="Privacy settings"><br><sub>Privacy settings</sub></td>
+</tr>
+</table>
+
 ## 1. Data inventory (audit of what we store)
 | Data | Where | Purpose | Notes |
 |---|---|---|---|
